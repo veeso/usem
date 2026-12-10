@@ -1,0 +1,230 @@
+# µSEM — Micro Static Embedding Models
+
+µSEM (ASCII spelling `uSEM`, lowercase `usem` in repository names) is a family of static embedding
+models for microcontrollers. A firmware author should be able to reserve a
+known amount of flash for language support and still match a paraphrased
+command or find the right passage in a manual. Milestone 0.8 should answer
+how much flash each edition saves and which requests it gets wrong that the
+larger model handles.
+
+## What we start from
+
+Minish Lab's English `potion-base-2M` already works well in esp-agent. It
+passes all 12 search cases and all 12 conversation cases on both the host and
+the reference ESP32-S3. Its 29,528 WordPiece entries each have a vector of 64
+32-bit values. The weights and compiled vocabulary occupy **7.64 MiB**. The
+whole baseline firmware image is **8,235,536 bytes**. A smaller embedding
+table leaves more flash for application code, manuals and indexes.
+[Pinned Potion revision][potion] · [esp-agent baseline][baseline]
+
+## Which models to build
+
+Target three parameter counts: **µSEM-250K, µSEM-500K and µSEM-1M**.
+The name rounds the number of learned weights in the embedding table.
+Multiply the vocabulary size by the vector width to get that count.
+The model card gives the exact shape, precision and packed size. English
+is the default edition of each member.
+
+| Family member | Approximate weights | Vocabulary entries × values per entry to compare     |
+| ------------- | ------------------: | ---------------------------------------------------- |
+| µSEM-250K     |             256,000 | 16,000 × 16 · 8,000 × 32 · 4,000 × 64                |
+| µSEM-500K     |             512,000 | 32,000 × 16 · 16,000 × 32 · 8,000 × 64 · 4,000 × 128 |
+| µSEM-1M       |           1,024,000 | 32,000 × 32 · 16,000 × 64 · 8,000 × 128              |
+
+**Start with µSEM-500K.** Compare 16,000 × 32 with 8,000 × 64 first. Both
+can use subsets of Potion's vocabulary, and the second keeps its original
+vector width. Then test the two ends of the same row. At INT8, 32,000 × 16
+and 4,000 × 128 each take 512,000 bytes for the weights. The first can give
+more words their own entries. The second gives each entry a richer vector,
+but may split an unfamiliar term into more pieces. On the other hand, its
+tokenizer has fewer entries to store. The relevant comparison is how often
+each finds the right manual passage, how much flash the complete image takes,
+and how quickly it answers on the board.
+
+Potion has 29,528 entries and 64 dimensions. For a 32,000-entry trial, learn
+weights for the added pieces or train an aligned tokenizer and student model.
+For 128 dimensions, train a wider student and compare it with the narrower
+candidates. Duplicating columns adds no information. Use the same licensed
+training split and record any extra training so its effect is visible.
+Apply the same comparison to 250K, where flash matters most, and 1M, where
+the extra weights should buy better command or retrieval quality.
+
+For each member, aim for dedicated Italian, French, German, Chinese and
+Spanish editions alongside English. Also target **one shared six-language
+model** for firmware that searches across languages. Start the shared model
+at 1M to give its tokenizer room for six languages. This gives 18 dedicated
+editions and one shared image if all qualify. Release English first, test
+the method with Italian, then qualify the other editions in the same milestone.
+[Shared model][i109] · [Dedicated language editions][i110]
+
+## How a candidate earns a release
+
+Freeze the budgets and scoring rules before tuning. The following tolerances
+are proposals. On the existing frozen workload, all three English models must keep
+**12/12 search and 12/12 turns** on the host and board. That small suite catches
+regressions. A second, held-out set of commands and industrial manuals decides
+whether the model works beyond those 24 examples.
+
+- **English quality.** Measure the percentage of commands routed to the correct
+  intent and the percentage of manual queries that return a relevant passage
+  in the first three hits (Hit@3). Against pinned Potion on identical inputs,
+  allow up to **2 percentage points** of loss on either measure for 1M,
+  **3 points** for 500K and **5 points** for 250K. Report general-English retrieval
+  separately, with the same loss limits. Count unsupported or ambiguous
+  commands that cause a wrong action separately and allow no increase.
+- **Language quality.** Score each dedicated edition on human-reviewed commands
+  and passages in its own language. Pin a suitable same-language reference
+  before tuning and apply the loss allowance for that parameter count. For
+  the shared 1M model, use the two-point allowance in each language.
+  Compare cross-language Hit@3 with a pinned multilingual reference on all
+  30 ordered language pairs. Apply the allowance to each direction and report
+  those scores separately. Italian-to-English and English-to-Italian search
+  can give different results.
+- **Board cost.** Compare release builds on the 16 MiB ESP32-S3-WROOM-1-N16R8
+  at 240 MHz with PSRAM disabled. Target complete packed models of at most
+  **1 MiB for 250K, 1.5 MiB for 500K and 2 MiB for 1M**. Count tokenizer,
+  weights, scales, headers and padding. Require a smaller total firmware
+  image than Potion and zero allocations on warmed search. As a
+  proposed latency limit, allow 25% above Potion's warm mean on the same
+  build and workload, separately for search and turns. The published means
+  are 585 µs per query and 2,929 µs per turn. Keep the existing baseline
+  ceilings for cold latency, heap and stack. Record complete image bytes,
+  peak heap, scratch, stack, allocations and cold and warm timings separately.
+  [Board measurements and budgets][baseline]
+
+Freeze licensed data by command family and source document. Keep translations
+of a source in the same split. Reserve unseen device names and manual sections.
+Record the number of queries, commands and negative cases per split before
+training. Use validation data to choose the shape, precision and recipe for
+each edition. Score the locked candidate and its reference on the same
+held-out cases with identical firmware vocabulary and policy for the language.
+Apply the loss limits to observed scores and publish case counts, paired
+uncertainty estimates and disagreements. If none qualifies, report the best
+candidate and what it missed.
+
+## What each 0.8 issue delivers
+
+Start at the [µSEM family issue, #111][i111]. It tracks decisions for 250K,
+500K and 1M, the evidence behind each decision and which issue can move next.
+All nine research issues belong to [milestone 0.8][m08].
+
+Before closing an experiment, record what it settled in #111 and link the
+measurements. Update the issue that uses the result with the exact input it
+can now use and the question it still has to answer. For example, #85 gives
+#87 the encoding tested on the S3 and the F32 comparison. Choosing the best
+vocabulary and width for each budget still belongs to #87. If a candidate
+misses its target, record the shortfall and which trials can still proceed.
+
+The first handoff happens while #88 is open. As soon as its English split
+is frozen, add the manifest revision, split identifiers and scoring settings
+to #84 and #86. Precision and vocabulary experiments can then start while
+English adaptation continues.
+
+The esp-agent mdBook gives the family its own **µSEM family** section. At the
+first dataset handoff, #88 creates `docs/src/usem/index.md` and registers it
+in `docs/src/SUMMARY.md`. Before closing a family issue, update that page
+with the outcome or measured blocker and link the evidence. If the results
+need a longer explanation, put it on a page under `docs/src/usem/` and link
+it from the family page. Run `just book` and link the documentation change
+in the research issue and in #111 alongside the decision.
+
+**R-06 [#84][i84]** — Establish what precision alone buys. Convert the
+unchanged Potion table to F16 and INT8, comparing per-table and per-row
+scales. Nominate the smallest encoding that preserves the reference quality
+within the 1M tolerance on validation data. Use it in the first 500K trials.
+
+**R-06 [#85][i85]** — Decide whether the encoding earns its flash saving on
+the S3. Measure conversion and pooling against F32, check host/device results
+against fixed numerical tolerances and reject malformed images. Record the
+opt-in loader support a release will need.
+
+**R-07 [#86][i86]** — Find the cost of vocabulary coverage. Hold width and
+precision fixed while varying vocabulary size. Verify token-to-row alignment,
+special tokens and continuation pieces. Report unknown words, pieces per
+query and retrieval failures on unseen names and technical IDs. Deliver the
+tokenizers and aligned tables for the equal-parameter comparisons.
+
+**R-07 [#87][i87]** — Choose the shape for each parameter count. At fixed
+vocabulary, measure the effect of width alone. Then compare shapes within
+each row of the family table at the same precision. Start at 500K. Prefer
+the best validation retrieval score among candidates that meet the command,
+size and latency limits. Break ties with smaller packed size, then lower
+board latency. Rebuild indexes for each model and reject stale identities.
+
+**R-08 [#88][i88]** — First freeze the English splits for #84 and #86.
+Starting from pinned Potion, adapt the embeddings to commands and manuals.
+Compare against an unadapted candidate at the same shape where available.
+Use a size-matched distilled student where a new vocabulary or width needs
+learned weights. Retain the recipe that earns its place on validation data.
+
+**R-08 [#89][i89]** — Compare the qualifying English candidates on the board,
+publish the first measured release on Hugging Face and establish the release
+procedure for subsequent editions.
+
+**R-08 [#92][i92]** — After the first English release, compare dedicated
+English and Italian candidates with a shared bilingual model at matched size.
+Report both retrieval directions, accents, morphology, code-switching and IDs.
+
+**R-09 [#109][i109]** — Use the pilot to qualify one shared six-language
+image. Publish per-language command and retrieval scores and directional
+cross-language results.
+
+**R-09 [#110][i110]** — For each English size, qualify the five dedicated
+editions against the shared model on the same splits. Give each edition a
+verified download or a specific blocker.
+
+Start now from the measured baseline in [#61][i61] and [#101][i101].
+R-00 ([#81][i81], [#82][i82], [#83][i83]) supplies the broader research
+protocol, datasets and benchmark work. Share the 0.8 splits and reports with that work. R-01 through
+R-05 can use a released µSEM revision for later classifier, sequence and
+generation experiments. The family release can proceed independently of them.
+
+## From a local experiment to a supported model
+
+1. Keep each model in its own Hugging Face Git submodule at the root of this
+   workspace, which lives at `../usem/` relative to the esp-agent repository.
+   For example, `../usem/usem-500k-en/` and
+   `../usem/usem-250k-it/` each track their own Hugging Face model
+   repository. Keep the aligned tokenizer and weights, training or conversion
+   recipe, provenance and model card with the model.
+2. Run every candidate through esp-agent on a **local-only `bench` branch**.
+   Keep this branch unpushed. Register local candidates there so
+   `just baseline_host`, `just baseline_sizes_s3` and
+   `just baseline_s3 <candidate>` exercise the actual tokenizer, loader and
+   firmware. Repeat the Potion control on the same revision. Record the
+   candidate checksum, split, settings and reproduction commands with the
+   results. Compare on validation data as often as needed.
+3. When a selected candidate passes the held-out and board checks, publish a
+   versioned release in its Hugging Face repository. Include the packed image,
+   matched tokenizer and weights, upstream and data licenses, build recipe,
+   host/device fixtures, measured limits and known failures. Verify a fresh
+   download against its pinned commit and SHA-256 checksums.
+4. After publication and maintainer acceptance, add that immutable revision to
+   the esp-agent catalog, downloads, benchmark registry and baseline firmware.
+   Land any required loader support through the normal project branch. Publish
+   the host scores, firmware bytes, board results and offline loading example
+   in the mdBook. Keep model files in their Hugging Face repositories.
+
+The parent records the release revision, measurements and esp-agent catalog
+entry for every edition shipped. If an edition misses its budget, record the
+measured shortfall and the maintainer's decision to retry or defer it before
+closing the parent.
+
+[baseline]: https://github.com/veeso/esp-agent/blob/6bc0faef809f4b864c02cdc158067f8ceec8cba7/docs/src/baseline.md
+[i61]: https://github.com/veeso/esp-agent/issues/61
+[i81]: https://github.com/veeso/esp-agent/issues/81
+[i82]: https://github.com/veeso/esp-agent/issues/82
+[i83]: https://github.com/veeso/esp-agent/issues/83
+[i84]: https://github.com/veeso/esp-agent/issues/84
+[i85]: https://github.com/veeso/esp-agent/issues/85
+[i86]: https://github.com/veeso/esp-agent/issues/86
+[i87]: https://github.com/veeso/esp-agent/issues/87
+[i88]: https://github.com/veeso/esp-agent/issues/88
+[i89]: https://github.com/veeso/esp-agent/issues/89
+[i92]: https://github.com/veeso/esp-agent/issues/92
+[i101]: https://github.com/veeso/esp-agent/issues/101
+[i109]: https://github.com/veeso/esp-agent/issues/109
+[i110]: https://github.com/veeso/esp-agent/issues/110
+[i111]: https://github.com/veeso/esp-agent/issues/111
+[m08]: https://github.com/veeso/esp-agent/milestone/2
+[potion]: https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da

@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "hf-cli": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "6802c255e6ab8b5f4ddb77d5cab011d8f796039fe8ed2f306cc4c451d2f267a4",
+      "skillPath": "skills/hf-cli/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    },
+    "huggingface-datasets": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "be979e085283148b152ea225c8608adcee5778a5b3023c5692619a0fdeb64ffa",
+      "skillPath": "skills/huggingface-datasets/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    },
+    "huggingface-papers": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "f7e9e1b600c2b529b5d989b1ab40320092b860ce8d61d809b00082207a5dd193",
+      "skillPath": "skills/huggingface-papers/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    },
+    "huggingface-trackio": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "c5297650dfa545ab8a54713021f2bd7e3bb03e10c7f8e05110cdd1cc8c0739b0",
+      "skillPath": "skills/huggingface-trackio/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    },
+    "train-sentence-transformers": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "4873413f5452c305bf4aad2db7363e55c13035d6ac43fd88c1707aceeaf4b793",
+      "skillPath": "skills/train-sentence-transformers/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    },
+    "trl-training": {
+      "commit": "6da9c9fd73dc7845dc809caafba3afd7c9282afb",
+      "computedHash": "b58fa35f7631e6355fe0b53e0df638372aa0e8fce8dcd68f70e6bece2c89475b",
+      "skillPath": "skills/trl-training/SKILL.md",
+      "source": "huggingface/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

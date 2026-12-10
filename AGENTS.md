@@ -1,0 +1,94 @@
+# Working on µSEM
+
+Read [uSEM.md](uSEM.md), the assigned esp-agent research issue and the latest
+decision in the [family tracker](https://github.com/veeso/esp-agent/issues/111)
+before choosing a model, dataset or experiment. The family targets 250K,
+500K and 1M embedding weights. The specification distinguishes proposed
+budgets from measurements. Record the evidence before claiming a target passed.
+
+## Where work belongs
+
+- **This GitHub repository** owns the family specification, shared development
+  tools, installed skills and submodule pins. Each model directory at the root
+  is a Git submodule pointing to its own Hugging Face model repository.
+  Never commit model files directly to this repository, including through
+  Git LFS.
+- **The Hugging Face submodule** owns that model's tokenizer, aligned weights,
+  packed image, model-specific recipe, licenses, checksums and model card.
+  Commit model changes inside its checkout. Keep reusable tooling shared by
+  several models in this workspace.
+- **The sibling `../esp-agent` checkout** owns embedded inference, the
+  benchmark harness, the supported model catalog and the mdBook. Read its
+  own `AGENTS.md` before editing it. The family issues live in
+  `veeso/esp-agent`; qualify issue references when writing them on GitHub here.
+
+## Add or update a model
+
+1. Use the actual Hugging Face repository URL and an immutable commit from
+   that repository. Use a directory such as `usem-500k-en` for the English
+   500K edition. Keep private credentials out of the URL in `.gitmodules`.
+2. From the workspace root, register a new model with
+   `git submodule add <hugging-face-git-url> <model-directory>`. For an
+   existing entry, use `git submodule update --init -- <model-directory>`
+   to check out the recorded revision. Fetch model binaries using the storage
+   client required by the model repository.
+3. Before changing files inside an initialized submodule, check its Git status
+   and switch to a working branch. Publish the model commit to its Hugging
+   Face repository before recording that revision in this workspace. Other
+   contributors must be able to fetch the commit from the registered remote.
+4. To pin a published revision, fetch it in the submodule and run
+   `git -C <model-directory> checkout --detach <commit>` on a clean checkout.
+   Stage the directory in the parent and, for a new submodule, stage
+   `.gitmodules`. Review `git diff --cached --submodule=log` and
+   `git ls-files --stage -- <model-directory>`. The latter must show one
+   entry with mode `160000` and the intended commit. Individual files in
+   that listing mean the model was staged incorrectly.
+5. Update the [README model registry](README.md#hugging-face-model-registry)
+   in the same commit as every submodule addition, pin change, rename or
+   removal. Keep one row per model. Link its Hugging Face repository and
+   exact commit, record the parameter count and language, link the local
+   submodule path and give the license from the model card. Verify that
+   the linked revision equals the staged submodule commit. Remove the
+   empty-registry sentence when adding the first entry.
+
+## Run and hand off an experiment
+
+- Pin the upstream model and tokenizer, data revision and splits, training
+  seed, export settings and scoring rules. Keep the aligned tokenizer and
+  table together. Record the reproduction command and output checksums.
+- Run candidate benchmarks in the local, unpushed `bench` branch of
+  `../esp-agent`. Use the repository's `just` recipes. Report held-out
+  quality, packed model bytes, firmware bytes, peak RAM and board timings
+  against the pinned Potion control. Mark measurements still outstanding.
+- Publish a passing edition on Hugging Face, verify its pinned download,
+  then add the accepted revision to esp-agent's catalog and benchmarks.
+  Keep model binaries in the model repository throughout.
+- Before closing an experiment, update `docs/src/usem/index.md` in
+  esp-agent with the decision or measured blocker and run `just book` there.
+  Link the documentation change and measurements in the research issue and
+  the family tracker. Give the receiving issue the input revision and the
+  question it can now answer.
+
+## Installed skills
+
+Read the relevant `SKILL.md` under [`.agents/skills`](.agents/skills) before
+using its workflow. Use `hf-cli` for Hub operations, `huggingface-datasets`
+for datasets and `train-sentence-transformers` for static embedding training.
+The installed collection also includes `huggingface-trackio` for experiment
+metrics, `huggingface-papers` for research papers and `trl-training` for
+tasks that explicitly use TRL. Select the workflow that fits the issue.
+
+The [lockfile](skills-lock.json) records the source revisions.
+`.claude/skills/` contains relative links to the same installed files.
+Preserve the lockfile and links together when updating the skills.
+The [upstream license](.agents/LICENSE) covers the bundled skill collection.
+Original workspace contributions use [Apache-2.0](LICENSE). Preserve
+upstream model and dataset license notices in the model repositories.
+
+## Repository conventions
+
+Use Git in the existing checkout. Never use Git worktrees. Keep scratch
+files and logs in a system temporary directory created with `mktemp -d`.
+Review the staged diff and use Conventional Commits. Obtain the maintainer's
+approval before opening a GitHub issue. Open pull requests as drafts unless
+the maintainer asks for a ready-for-review PR.
