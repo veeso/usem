@@ -1,11 +1,11 @@
-# µSEM development workspace
+# µSEM model collection
 
 µSEM is a family of static embedding models for microcontrollers. This
-workspace holds the family specification, agent instructions, development
-skills and pinned references to the individual model repositories.
-Each model lives on Hugging Face and appears here as a Git submodule.
+repository collects the models by parameter count and language. Each model
+lives on Hugging Face and appears here as a Git submodule pinned to a
+specific revision.
 
-Start with the [family specification](uSEM.md) and [agent guide](AGENTS.md).
+The [family specification](spec.md) describes the 250K, 500K and 1M targets.
 The [esp-agent family tracker](https://github.com/veeso/esp-agent/issues/111)
 records research decisions, evidence and the next experiment.
 

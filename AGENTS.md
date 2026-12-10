@@ -1,6 +1,6 @@
 # Working on µSEM
 
-Read [uSEM.md](uSEM.md), the assigned esp-agent research issue and the latest
+Read the [family specification](spec.md), the assigned esp-agent research issue and the latest
 decision in the [family tracker](https://github.com/veeso/esp-agent/issues/111)
 before choosing a model, dataset or experiment. The family targets 250K,
 500K and 1M embedding weights. The specification distinguishes proposed
