@@ -2,6 +2,11 @@
 
 [µSEM](index.md)
 
+# Getting started
+
+- [From text to µSEM](getting-started.md)
+- [How we build and test µSEM models](experiment-tooling.md)
+
 # Specification
 
 - [Family specification](specification.md)
