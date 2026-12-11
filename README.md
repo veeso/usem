@@ -28,6 +28,10 @@ Clone the workspace next to your `esp-agent` checkout. To fetch a particular
 model once its submodule has been registered, run
 `git submodule update --init -- <model-directory>` from the workspace root.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to set up the tools and run the checks.
+
 ## License
 
 This workspace uses the [Apache License 2.0](LICENSE). Each model's license
