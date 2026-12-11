@@ -13,6 +13,23 @@ records research decisions, evidence and the next experiment.
 
 Each revision links to the exact commit on Hugging Face.
 
+### Release models
+
+Releases are the supported µSEM editions, kept under `models/`.
+No release has been published yet.
+
+<!-- markdownlint-disable MD013 -->
+
+| Model on Hugging Face | Parameters | Language | Submodule | Pinned revision | Model license |
+| --------------------- | ---------: | -------- | --------- | --------------- | ------------- |
+
+<!-- markdownlint-enable MD013 -->
+
+### Experimental models
+
+µSEM Lab artifacts answer a research question and are kept under
+`experiments/`. They include datasets and are never releases.
+
 <!-- markdownlint-disable MD013 -->
 
 | Model on Hugging Face                                                                                     |           Parameters | Language | Submodule                                                                                            | Pinned revision                                                                                                                | Model license    |

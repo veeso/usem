@@ -43,6 +43,10 @@ Keep production and research models apart:
   example `experiments/usem-lab-potion-2m-precision`. A Lab model is never
   a release. To ship a result, publish it as a new `models/` edition.
 
+The [README model registry](README.md#hugging-face-model-registry) keeps the
+two apart too: **Release models** lists only `models/` entries, and
+**Experimental models** lists only `experiments/` entries.
+
 ## Add or update a model
 
 1. Use the actual Hugging Face repository URL and an immutable commit from
@@ -68,11 +72,14 @@ Keep production and research models apart:
    that listing mean the model was staged incorrectly.
 5. Update the [README model registry](README.md#hugging-face-model-registry)
    in the same commit as every submodule addition, pin change, rename or
-   removal. Keep one row per model. Link its Hugging Face repository and
+   removal. Keep one row per model, in the table that matches its folder:
+   **Release models** for `models/`, **Experimental models** for
+   `experiments/`. Link its Hugging Face repository and
    exact commit, record the parameter count and language, link the local
    submodule path and give the license from the model card. Verify that
    the linked revision equals the staged submodule commit. Remove the
-   empty-registry sentence when adding the first entry.
+   "No release has been published yet." sentence when adding the first
+   release.
 
 ## Run and hand off an experiment
 
