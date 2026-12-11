@@ -35,29 +35,31 @@ per weight. [Issue #84][i84] tests precision alone on the original Potion
 table, comparing F16 and INT8 with F32 before trying a lower-precision
 encoding on the smaller models.
 
-| Family member | Approximate weights | Vocabulary entries × values per entry to compare     |
-| ------------- | ------------------: | ---------------------------------------------------- |
-| µSEM-250K     |             256,000 | 16,000 × 16 · 8,000 × 32 · 4,000 × 64                |
-| µSEM-500K     |             512,000 | 32,000 × 16 · 16,000 × 32 · 8,000 × 64 · 4,000 × 128 |
-| µSEM-1M       |           1,024,000 | 32,000 × 32 · 16,000 × 64 · 8,000 × 128              |
+| Family member | Approximate weights | Vocabulary entries × values per entry to compare |
+| ------------- | ------------------: | ------------------------------------------------ |
+| µSEM-250K     |             256,000 | 16,000 × 16 · 8,000 × 32 · 4,000 × 64            |
+| µSEM-500K     |             512,000 | 16,000 × 32 · 8,000 × 64 · 4,000 × 128           |
+| µSEM-1M       |           1,024,000 | 16,000 × 64 · 8,000 × 128                        |
 
-**Start with µSEM-500K.** Compare 16,000 × 32 with 8,000 × 64 first. Both
-can use subsets of Potion's vocabulary, and the second keeps its original
-vector width. Then test the two ends of the same row. At INT8, 32,000 × 16
-and 4,000 × 128 each take 512,000 bytes for the weights. The first can give
-more words their own entries. The second gives each entry a richer vector,
-but may split an unfamiliar term into more pieces. On the other hand, its
-tokenizer has fewer entries to store. The relevant comparison is how often
-each finds the right manual passage, how much flash the complete image takes,
-and how quickly it answers on the board.
+**Start with µSEM-500K.** Compare 16,000 × 32 with 8,000 × 64 first.
+Both use subsets of the embedded vocabulary, and the second keeps
+Potion's vector width. Then test 4,000 × 128, the wide end of the same
+row. At INT8 its weights also take 512,000 bytes. It gives each entry a
+richer vector, but may split an unfamiliar term into more pieces. On the
+other hand, its tokenizer has fewer entries to store. The relevant
+comparison is how often each finds the right manual passage, how much
+flash the complete image takes, and how quickly it answers on the board.
 
-Potion has 29,528 entries and 64 dimensions. For a 32,000-entry trial, learn
-weights for the added pieces or train an aligned tokenizer and student model.
-For 128 dimensions, train a wider student and compare it with the narrower
-candidates. Duplicating columns adds no information. Use the same licensed
-training split and record any extra training so its effect is visible.
-Apply the same comparison to 250K, where flash matters most, and 1M, where
-the extra weights should buy better command or retrieval quality.
+No member uses more than 16,000 entries. Potion has 29,528 entries and 64
+dimensions. A 16,000 entry vocabulary chosen from embedded text already
+routes commands within the limits and finds more manual answers than Potion
+([#88 report][r88]). Only about 9,800 of its entries occur in the training
+text, so a larger vocabulary would mostly add entries the firmware never
+reads. For 128 dimensions, train a wider student and compare it with the
+narrower candidates. Duplicating columns adds no information. Use the same
+licensed training split and record any extra training so its effect is
+visible. Apply the same comparison to 250K, where flash matters most, and 1M,
+where the extra weights should buy better command or retrieval quality.
 
 For each member, aim for dedicated Italian, French, German, Chinese and
 Spanish editions alongside English. Also target **one shared six-language
@@ -150,11 +152,14 @@ the S3. Measure conversion and pooling against F32, check host/device results
 against fixed numerical tolerances and reject malformed images. Record the
 opt-in loader support a release will need.
 
-**R-07 [#86][i86]** — Find the cost of vocabulary coverage. Hold width and
-precision fixed while varying vocabulary size. Verify token-to-row alignment,
-special tokens and continuation pieces. Report unknown words, pieces per
-query and retrieval failures on unseen names and technical IDs. Deliver the
-tokenizers and aligned tables for the equal-parameter comparisons.
+**R-07 [#86][i86]** — Find the cost of vocabulary coverage. Start from the
+16,000 entry embedded vocabulary and its selection method, and build 4,000,
+8,000 and 16,000 entry vocabularies at width 64. Fill slots that the training
+text does not use only with pieces that English text can produce. Hold width
+fixed and report INT8 with one scale per row next to F32. Verify token-to-row
+alignment, special tokens and continuation pieces. Report unknown words, pieces
+per query and retrieval failures on unseen names and technical IDs. Deliver the
+tokenizers and aligned tables for the equal-parameter comparisons in #87.
 
 **R-07 [#87][i87]** — Choose the shape for each parameter count. At fixed
 vocabulary, measure the effect of width alone. Then compare shapes within
@@ -240,3 +245,4 @@ closing the parent.
 [i111]: https://github.com/veeso/esp-agent/issues/111
 [m08]: https://github.com/veeso/esp-agent/milestone/2
 [potion]: https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da
+[r88]: docs/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md

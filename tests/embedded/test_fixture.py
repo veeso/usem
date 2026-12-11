@@ -35,3 +35,10 @@ def test_export_is_deterministic(tiny_model, tmp_path):
         "tokenizer.json",
     ]
     np.testing.assert_array_equal(load_model(tmp_path / "one").table, model.table)
+
+
+def test_reference_takes_extra_texts(tiny_model, tmp_path):
+    write_reference(load_model(tiny_model), tmp_path / "ref.json", texts=("lamp",))
+
+    texts = json.loads((tmp_path / "ref.json").read_text())["texts"]
+    assert [t["text"] for t in texts] == ["lamp"]

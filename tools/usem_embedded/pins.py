@@ -16,6 +16,10 @@ TRAIN_SEED = 42
 SPLIT_SALT = "usem-0.8-en-v1"
 SAMPLE_SEED = 20261211
 
+# The grouped 0.8 split.
+SPLIT_REPO = "veeso/usem-lab-en-splits"
+SPLIT_REVISION = "fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd"
+
 # esp-agent's `MatchPolicy::DEFAULT`.
 MIN_SIMILARITY = 0.20
 MIN_MARGIN = 0.15
@@ -37,3 +41,8 @@ REFERENCE_SHA256 = {
     ),
     "model.bin": "29573168b9a88b69e73caf58360f23290bf9ca00331af5bc88c45b7218ff555e",
 }
+
+# esp-agent `main`, whose `esp-agent-pack` writes every packed image of #86:
+# `feat(model)!: load and pool f16 and int8 embedding tables`.
+PACKER_REPO = "veeso/esp-agent"
+PACKER_REVISION = "8751e222e8eded566dcaddad3de1f202eeb8cd72"

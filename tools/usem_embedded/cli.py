@@ -28,6 +28,7 @@ from usem_embedded.pins import (
     TEACHER_REPO,
     TEACHER_REVISION,
 )
+from usem_embedded.sizes import build_sizes, score_sizes, write_manifest
 from usem_embedded.sources import SOURCES, fetch, write_lock
 from usem_embedded.split import build_dataset, domain_texts, report_texts
 from usem_embedded.train import Recipe, fine_tune, training_pairs
@@ -185,6 +186,35 @@ def run_score_compact(args: argparse.Namespace) -> None:
         print("selected", scores["selected"])
 
 
+def run_vocab_sizes(args: argparse.Namespace) -> None:
+    summary = build_sizes(
+        args.reference, potion_dir(args.potion), args.dataset, args.out
+    )
+    for name, variant in summary.items():
+        print(
+            name, variant["stats"], variant["sources"], variant["unused_rows_changed"]
+        )
+
+
+def run_vocab_manifest(args: argparse.Namespace) -> None:
+    manifest = write_manifest(args.lab)
+    for name, variant in manifest["variants"].items():
+        print(name, variant["breakdown"])
+
+
+def run_score_vocab_sizes(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    scores = score_sizes(args.reference, args.lab, args.dataset, args.split)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, scores)
+    for name, result in scores["results"].items():
+        keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+        against = result.get("against_reference", {})
+        print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
+    if "selected" in scores:
+        print("selected", scores["selected"])
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="usem-embedded")
     commands = root.add_subparsers(required=True)
@@ -256,6 +286,31 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--split", choices=("validation", "test"), required=True)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_score_compact)
+
+    command = commands.add_parser(
+        "vocab-sizes", help="build the 4k, 8k and 16k vocabularies from the reference"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.add_argument("--potion", type=Path)
+    command.set_defaults(run=run_vocab_sizes)
+
+    command = commands.add_parser(
+        "vocab-manifest", help="check the packed images and write the manifest"
+    )
+    command.add_argument("--lab", type=Path, required=True)
+    command.set_defaults(run=run_vocab_manifest)
+
+    command = commands.add_parser(
+        "score-vocab-sizes", help="score the vocabulary sizes against the reference"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--split", choices=("validation", "test"), required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_score_vocab_sizes)
 
     return root
 
