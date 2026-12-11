@@ -131,7 +131,7 @@ def run_sweep(args: argparse.Namespace) -> None:
             )
         runs = []
         for lr, epochs in GRID if trains else [(None, 0)]:
-            recipe = Recipe(lr=lr, epochs=epochs) if trains else None
+            recipe = Recipe(lr=lr, epochs=epochs) if lr is not None else None
             out = args.out / f"{name}-lr{lr}-e{epochs}"
             trained = fine_tune(tokenizer, rows, pairs, recipe, out) if recipe else rows
             exported = export_model(tokenizer, trained, {"candidate": name}, out)

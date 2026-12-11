@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from usem_embedded.embed import StaticTable, embed, encode_ids, load_model
 from usem_embedded.groups import stable_hash
@@ -113,7 +114,7 @@ def hit_at_k(
     top = np.argsort(-scores, axis=1, kind="stable")[:, :k]
     outcomes = {
         query["id"]: any(ids[i] in query["passage_ids"] for i in row)
-        for query, row in zip(queries, top, strict=True)
+        for query, row in zip(queries, top.tolist(), strict=True)
     }
     return RetrievalScore(sum(outcomes.values()) / max(len(outcomes), 1), outcomes)
 
@@ -131,7 +132,7 @@ def general_hit_at_k(
 
 
 def paired_bootstrap(
-    a: np.ndarray, b: np.ndarray, resamples: int = 10_000, seed: int = SAMPLE_SEED
+    a: ArrayLike, b: ArrayLike, resamples: int = 10_000, seed: int = SAMPLE_SEED
 ) -> tuple[float, float, float]:
     """Mean difference `a - b` of paired outcomes with its 95% interval."""
     differences = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)

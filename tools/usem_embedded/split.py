@@ -167,7 +167,7 @@ def _queries(passages: list[dict], drafted: Path, reviewed: bool) -> list[dict]:
         if passage["split"] == "train" and passage["section_path"]:
             key = (passage["document"], *passage["section_path"])
             sections.setdefault(key, []).append(passage)
-    queries = [
+    queries: list[dict] = [
         {
             "id": f"heading:{members[0]['id']}",
             "text": " ".join(members[0]["section_path"]),

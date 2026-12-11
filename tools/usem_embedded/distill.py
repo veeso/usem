@@ -16,10 +16,13 @@ def teacher_encoder(repo: str, revision: str) -> Callable[[Sequence[str]], np.nd
     from transformers import AutoModel, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(repo, revision=revision)
+    if tokenizer is None:
+        raise ValueError(f"{repo} has no tokenizer")
     model = AutoModel.from_pretrained(repo, revision=revision)
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     model.to(device).eval()
     vocab = tokenizer.get_vocab()
+    pad_id = tokenizer.pad_token_id
 
     def ids(token: str) -> list[int]:
         # A teacher subword such as "##heat" must keep its own id.
@@ -35,7 +38,7 @@ def teacher_encoder(repo: str, revision: str) -> Callable[[Sequence[str]], np.nd
             batch = [ids(token) for token in tokens[start : start + BATCH]]
             width = max(map(len, batch))
             input_ids = torch.tensor(
-                [row + [tokenizer.pad_token_id] * (width - len(row)) for row in batch]
+                [row + [pad_id] * (width - len(row)) for row in batch]
             )
             mask = torch.tensor(
                 [[1] * len(row) + [0] * (width - len(row)) for row in batch]

@@ -71,7 +71,8 @@ def _shares(sectors: Mapping[str, Counter], pieces: _Pieces) -> Counter:
                 counts[piece] += count
         total = sum(counts.values())
         for token, count in counts.items():
-            shares[token] += count / total / len(sectors)
+            # A Counter holds floats here, which its type stubs do not allow.
+            shares[token] += count / total / len(sectors)  # ty: ignore[invalid-assignment]
     return shares
 
 
