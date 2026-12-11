@@ -3,9 +3,11 @@
 µSEM (ASCII spelling `uSEM`, lowercase `usem` in repository names) is a family of static embedding
 models for microcontrollers. A firmware author should be able to reserve a
 known amount of flash for language support and still match a paraphrased
-command or find the right passage in a manual. Milestone 0.8 should answer
-how much flash each edition saves and which requests it gets wrong that the
-larger model handles.
+command or find the right passage in a manual. The goal is a packed model
+under **1 MB** that retains **more than 95%** of the pinned English
+`potion-base-2M` score on both command routing and manual retrieval.
+Milestone 0.8 should measure how much flash each edition saves and identify
+the requests that only the larger model handles.
 
 ## What we start from
 
@@ -24,6 +26,14 @@ The name rounds the number of learned weights in the embedding table.
 Multiply the vocabulary size by the vector width to get that count.
 The model card gives the exact shape, precision and packed size. English
 is the default edition of each member.
+
+Compare two ways to shrink the table, separately and together. Tailor the
+vocabulary to device commands and manuals so fewer rows cover the terms the
+firmware sees. Reduce the embedding dimension so each row stores fewer
+values. Either shape change can also use INT8 quantization to reduce bytes
+per weight. [Issue #84][i84] tests precision alone on the original Potion
+table, comparing F16 and INT8 with F32 before trying a lower-precision
+encoding on the smaller models.
 
 | Family member | Approximate weights | Vocabulary entries × values per entry to compare     |
 | ------------- | ------------------: | ---------------------------------------------------- |
@@ -67,9 +77,10 @@ whether the model works beyond those 24 examples.
 
 - **English quality.** Measure the percentage of commands routed to the correct
   intent and the percentage of manual queries that return a relevant passage
-  in the first three hits (Hit@3). Against pinned Potion on identical inputs,
-  allow up to **2 percentage points** of loss on either measure for 1M,
-  **3 points** for 500K and **5 points** for 250K. Report general-English retrieval
+  in the first three hits (Hit@3). On identical held-out inputs, each score
+  must exceed **0.95 × the corresponding Potion score**. Also limit the loss
+  on each measure to **2 percentage points** for 1M, **3 points** for 500K
+  and **5 points** for 250K. Report general-English retrieval
   separately, with the same loss limits. Count unsupported or ambiguous
   commands that cause a wrong action separately and allow no increase.
 - **Language quality.** Score each dedicated edition on human-reviewed commands
@@ -81,9 +92,12 @@ whether the model works beyond those 24 examples.
   those scores separately. Italian-to-English and English-to-Italian search
   can give different results.
 - **Board cost.** Compare release builds on the 16 MiB ESP32-S3-WROOM-1-N16R8
-  at 240 MHz with PSRAM disabled. Target complete packed models of at most
-  **1 MiB for 250K, 1.5 MiB for 500K and 2 MiB for 1M**. Count tokenizer,
-  weights, scales, headers and padding. Require a smaller total firmware
+  at 240 MHz with PSRAM disabled. Aim for a complete packed model **under
+  1 MB (1,000,000 bytes)**, including tokenizer, weights, scales, headers
+  and padding. Every dedicated language edition must fit in **2 MB
+  (2,000,000 bytes)**. The tighter proposed ceilings for 250K and 500K are
+  1 MiB and 1.5 MiB, respectively. Only the shared multilingual image may
+  exceed 2 MB. Require a smaller total firmware
   image than Potion and zero allocations on warmed search. As a
   proposed latency limit, allow 25% above Potion's warm mean on the same
   build and workload, separately for search and turns. The published means
@@ -130,8 +144,8 @@ in the research issue and in #111 alongside the decision.
 
 **R-06 [#84][i84]** — Establish what precision alone buys. Convert the
 unchanged Potion table to F16 and INT8, comparing per-table and per-row
-scales. Nominate the smallest encoding that preserves the reference quality
-within the 1M tolerance on validation data. Use it in the first 500K trials.
+scales for INT8. If a smaller encoding meets the English quality goal and
+the 1M tolerance on validation data, test it in the first 500K trials.
 
 **R-06 [#85][i85]** — Decide whether the encoding earns its flash saving on
 the S3. Measure conversion and pooling against F32, check host/device results
