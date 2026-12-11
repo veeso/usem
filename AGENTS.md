@@ -69,6 +69,29 @@ budgets from measurements. Record the evidence before claiming a target passed.
   the family tracker. Give the receiving issue the input revision and the
   question it can now answer.
 
+### Write the experiment report
+
+Every experiment must produce a research report in this repository, including
+experiments that fail or stop early. Save it as
+`docs/yyyy-mm-dd-{slug_of_the_experiment_title}.md`, using the report date
+and the lowercase, hyphen-separated experiment title.
+
+Use the experiment title as the top-level heading. Follow the
+[IMRaD research report format][imrad] with these second-level headings in order.
+
+1. **Abstract** — Summarize the question, approach, main result and conclusion.
+2. **Introduction** — Explain the motivation and state the research question
+   or hypothesis.
+3. **Methods** — Record the pinned inputs, control, reproduction command,
+   metrics and acceptance criteria.
+4. **Results** — Compare the measurements with the control and acceptance
+   criteria. Identify missing measurements and any blocker.
+5. **Discussion** — Explain what the evidence supports, what limits the
+   conclusion and what decision follows for the next experiment.
+6. **References** — Link the sources, research issue and versioned artifacts.
+
+[imrad]: https://writingcenter.gmu.edu/writing-resources/imrad/writing-an-imrad-report
+
 ## Installed skills
 
 Read the relevant `SKILL.md` under [`.agents/skills`](.agents/skills) before
@@ -86,6 +109,13 @@ Original workspace contributions use [Apache-2.0](LICENSE). Preserve
 upstream model and dataset license notices in the model repositories.
 
 ## Repository conventions
+
+Do all work in this repository on a branch named
+`{conventional_commit_scope}/{issue_number}-{issue_title_slug}`. Use the
+Conventional Commit scope for the affected area, the issue number without
+`#` and the lowercase, hyphen-separated issue title. Reuse the current branch
+when it matches. If it is `main` or belongs to another task, ask the
+maintainer before creating the branch.
 
 Use Git in the existing checkout. Never use Git worktrees. Keep scratch
 files and logs in a system temporary directory created with `mktemp -d`.
