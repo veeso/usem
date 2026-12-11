@@ -22,7 +22,12 @@ dependencies = [
 usem-embedded = "usem_embedded.cli:main"
 
 [dependency-groups]
-dev = ["model2vec", "pytest", "ruff"]
+dev = [
+  "model2vec",
+  "pytest",
+  "ruff",
+  "ty>=1.4.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -36,3 +41,8 @@ testpaths = ["tests"]
 
 [tool.ruff]
 src = ["tools", "tests/embedded"]
+# Vendored skills and model submodules follow their own upstream style.
+extend-exclude = [".agents", ".claude", "experiments", "models"]
+
+[tool.ty.src]
+include = ["tools", "tests"]
