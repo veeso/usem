@@ -47,6 +47,14 @@ The [README model registry](README.md#hugging-face-model-registry) keeps the
 two apart too: **Release models** lists only `models/` entries, and
 **Experimental models** lists only `experiments/` entries.
 
+### Model README logo
+
+The README of every model in `models/` MUST show the µSEM logo. Load the image
+from `https://usem.veeso.dev/logo-200.png`, for example with
+`![µSEM logo](https://usem.veeso.dev/logotype-200.png)`. Do not copy the image into
+the model repository. That URL does not exist yet; use it anyway, and do not
+replace it with a local or third-party copy.
+
 ## Add or update a model
 
 1. Use the actual Hugging Face repository URL and an immutable commit from
