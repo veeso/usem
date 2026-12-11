@@ -134,13 +134,11 @@ is frozen, add the manifest revision, split identifiers and scoring settings
 to #84 and #86. Precision and vocabulary experiments can then start while
 English adaptation continues.
 
-The esp-agent mdBook gives the family its own **µSEM family** section. At the
-first dataset handoff, #88 creates `docs/src/usem/index.md` and registers it
-in `docs/src/SUMMARY.md`. Before closing a family issue, update that page
-with the outcome or measured blocker and link the evidence. If the results
-need a longer explanation, put it on a page under `docs/src/usem/` and link
-it from the family page. Run `just book` and link the documentation change
-in the research issue and in #111 alongside the decision.
+The esp-agent mdBook gives the family its own **µSEM family** section, in
+`docs/src/usem/index.md`. It describes released models only. Experiment
+specifications, data, results and blockers stay in this workspace, in each
+experiment report and in the Hugging Face repositories. Link them from the
+research issue and from #111.
 
 **R-06 [#84][i84]** — Establish what precision alone buys. Convert the
 unchanged Potion table to F16 and INT8, comparing per-table and per-row

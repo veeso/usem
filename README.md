@@ -11,11 +11,16 @@ records research decisions, evidence and the next experiment.
 
 ## Hugging Face model registry
 
-The registry is empty. Add the first row when a model is registered as a
-submodule. Each revision links to the exact commit on Hugging Face.
+Each revision links to the exact commit on Hugging Face.
 
-| Model on Hugging Face | Parameters | Language | Submodule | Pinned revision | Model license |
-| --------------------- | ---------: | -------- | --------- | --------------- | ------------- |
+<!-- markdownlint-disable MD013 -->
+
+| Model on Hugging Face                                                                         | Parameters | Language | Submodule                                                                                | Pinned revision                                                                                                          | Model license    |
+| --------------------------------------------------------------------------------------------- | ---------: | -------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| [usem-lab-en-splits](https://huggingface.co/datasets/veeso/usem-lab-en-splits)                |    dataset | English  | [experiments/usem-lab-en-splits](experiments/usem-lab-en-splits)                         | [`fe1cb89`](https://huggingface.co/datasets/veeso/usem-lab-en-splits/commit/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd)    | other (see card) |
+| [usem-lab-potion-2m-embedded-en](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en) |  1,024,000 | English  | [experiments/usem-lab-potion-2m-embedded-en](experiments/usem-lab-potion-2m-embedded-en) | [`24153ed`](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/commit/24153ed1a280396342271b3163d1174b1764e4cb) | MIT              |
+
+<!-- markdownlint-enable MD013 -->
 
 ## Checkout
 

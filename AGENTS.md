@@ -21,6 +21,16 @@ budgets from measurements. Record the evidence before claiming a target passed.
   own `AGENTS.md` before editing it. The family issues live in
   `veeso/esp-agent`; qualify issue references when writing them on GitHub here.
 
+## What esp-agent records
+
+**The esp-agent repository reports released models only.** Its documentation,
+model catalog and benchmarks carry facts about released `models/` editions.
+Never add experiment specifications, datasets, splits, candidates, results or
+research status there. Those stay in this repository and in the Hugging Face
+repositories. The local, unpushed `bench` branch may still run candidates.
+Research issues in `veeso/esp-agent` receive handoff comments that link back
+to the evidence.
+
 ## Model folders
 
 Keep production and research models apart:
@@ -76,11 +86,11 @@ Keep production and research models apart:
 - Publish a passing edition on Hugging Face, verify its pinned download,
   then add the accepted revision to esp-agent's catalog and benchmarks.
   Keep model binaries in the model repository throughout.
-- Before closing an experiment, update `docs/src/usem/index.md` in
-  esp-agent with the decision or measured blocker and run `just book` there.
-  Link the documentation change and measurements in the research issue and
-  the family tracker. Give the receiving issue the input revision and the
-  question it can now answer.
+- Before closing an experiment, link its report and measurements in the
+  research issue and the family tracker. Give the receiving issue the input
+  revision and the question it can now answer.
+- Only when a model is released, add its facts to `docs/src/usem/index.md` in
+  esp-agent and run `just book` there.
 
 ### Write the experiment report
 
