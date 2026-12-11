@@ -23,3 +23,17 @@ MIN_KNOWN_TOKEN_RATIO = 0.5
 
 TEACHER_REPO = "BAAI/bge-base-en-v1.5"
 TEACHER_REVISION = "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a"
+
+# The #88 reference model that #84 shrinks: a folder of its Lab repository.
+REFERENCE_REPO = "veeso/usem-lab-potion-2m-embedded-en"
+REFERENCE_FOLDER = "c3-embedded-adapted"
+REFERENCE_REVISION = "24153ed1a280396342271b3163d1174b1764e4cb"
+REFERENCE_SHA256 = {
+    "model.safetensors": (
+        "6b4ff8a08a4b6d82afc1e641fe4efe0e3f8f478fb69875be49cd60dfe383b383"
+    ),
+    "tokenizer.json": (
+        "eb2851b9eb7b73b2194d5bc2866762a2d8d8b1c745491c5d870cd92b4e5d083c"
+    ),
+    "model.bin": "29573168b9a88b69e73caf58360f23290bf9ca00331af5bc88c45b7218ff555e",
+}

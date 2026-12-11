@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from usem_embedded.compact import build_variants, check_reference, score_variants
 from usem_embedded.distill import distill_rows
 from usem_embedded.embed import load_model
 from usem_embedded.evaluate import (
@@ -164,6 +165,26 @@ def run_score(args: argparse.Namespace) -> None:
         print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
 
 
+def run_compact(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    manifest = build_variants(args.reference, args.out)
+    for name, variant in manifest["variants"].items():
+        print(name, variant["breakdown"], variant["firmware_estimate"])
+
+
+def run_score_compact(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    scores = score_variants(args.reference, args.lab, args.dataset, args.split)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, scores)
+    for name, result in scores["results"].items():
+        keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+        against = result.get("against_reference", {})
+        print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
+    if "selected" in scores:
+        print("selected", scores["selected"])
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="usem-embedded")
     commands = root.add_subparsers(required=True)
@@ -218,6 +239,23 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--out", type=Path, required=True)
     command.add_argument("--potion", type=Path)
     command.set_defaults(run=run_score)
+
+    command = commands.add_parser(
+        "compact", help="build the narrower and lower-precision variants"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_compact)
+
+    command = commands.add_parser(
+        "score-compact", help="score the variants against the reference"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--split", choices=("validation", "test"), required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_score_compact)
 
     return root
 
