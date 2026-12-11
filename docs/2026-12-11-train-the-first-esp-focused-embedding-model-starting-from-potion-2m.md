@@ -301,7 +301,6 @@ vocabulary should limit the filler to pieces that English text can produce.
 - [`veeso/usem-lab-en-splits`][split], the frozen split
 - [`veeso/usem-lab-potion-2m-embedded-en`][lab], the candidates and scores
 - [µSEM family specification][spec]
-- [esp-agent documentation change](https://github.com/veeso/esp-agent/pull/114)
 
 [i84]: https://github.com/veeso/esp-agent/issues/84
 [i86]: https://github.com/veeso/esp-agent/issues/86
