@@ -1,5 +1,7 @@
 # µSEM model collection
 
+![logo](./assets/logotype-200.png)
+
 µSEM is a family of static embedding models for microcontrollers. This
 repository collects the models by parameter count and language. Each model
 lives on Hugging Face and appears here as a Git submodule pinned to a
