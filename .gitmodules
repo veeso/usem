@@ -7,3 +7,6 @@
 [submodule "experiments/usem-lab-embedded-en-precision-width"]
 	path = experiments/usem-lab-embedded-en-precision-width
 	url = https://huggingface.co/veeso/usem-lab-embedded-en-precision-width
+[submodule "experiments/usem-lab-embedded-en-vocab-size"]
+	path = experiments/usem-lab-embedded-en-vocab-size
+	url = https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size

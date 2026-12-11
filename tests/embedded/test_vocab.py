@@ -6,7 +6,13 @@ import pytest
 from tokenizers import Tokenizer, models, normalizers, pre_tokenizers, processors
 
 from usem_embedded.embed import StaticTable, encode_ids
-from usem_embedded.vocab import SPECIALS, build_vocab, write_tokenizer
+from usem_embedded.vocab import (
+    ASCII,
+    SPECIALS,
+    build_vocab,
+    english_piece,
+    write_tokenizer,
+)
 
 WORDS = [
     "motor",
@@ -131,3 +137,53 @@ def test_unused_slots_go_to_rows_near_the_embedded_text(potion):
     assert "filler5" not in plan.tokens
     # "overheat" is one token now, so its two former pieces gave up their slots.
     assert not {"over", "##heat"} & set(plan.tokens)
+
+
+FOREIGN = ["ᚠ", "##ᚠ", "中", "##中"]
+
+
+@pytest.fixture
+def mixed() -> StaticTable:
+    vocab = [*POTION_VOCAB, *FOREIGN]
+    tokenizer = Tokenizer(
+        models.WordPiece({t: i for i, t in enumerate(vocab)}, unk_token="[UNK]")
+    )
+    tokenizer.normalizer = normalizers.BertNormalizer(lowercase=True)
+    tokenizer.pre_tokenizer = pre_tokenizers.BertPreTokenizer()
+    return StaticTable(tokenizer, np.zeros((len(vocab), 4), np.float32), unk_id=1)
+
+
+@pytest.mark.parametrize(
+    ("token", "english"),
+    [
+        ("motor", True),
+        ("##ing", True),
+        ("°c", True),
+        ("##°", True),
+        ("中", False),
+        ("##ᚠ", False),
+    ],
+)
+def test_english_piece(token, english):
+    alphabet = frozenset(ASCII) | {"°"}
+    assert english_piece(token, alphabet) is english
+
+
+def test_english_filler_keeps_out_foreign_pieces(mixed):
+    everything = len(POTION_VOCAB) + 1  # every English token and "overheat"
+
+    plan = build_vocab(mixed, texts(), everything, english_filler=True)
+
+    assert not set(FOREIGN) & set(plan.tokens)
+    assert plan.stats["filler"] > 0
+
+
+def test_english_filler_refuses_size_it_cannot_fill(mixed):
+    with pytest.raises(ValueError, match="cannot fill"):
+        build_vocab(mixed, texts(), len(POTION_VOCAB) + 2, english_filler=True)
+
+
+def test_default_still_fills_with_foreign_pieces(mixed):
+    plan = build_vocab(mixed, texts(), len(POTION_VOCAB) + 2)
+
+    assert set(FOREIGN) & set(plan.tokens)

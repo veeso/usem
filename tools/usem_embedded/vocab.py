@@ -2,7 +2,7 @@
 
 import json
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -33,9 +33,10 @@ class VocabPlan:
     stats: dict
 
 
-def _words(potion: StaticTable, texts: Iterable[str]) -> Counter:
-    normalizer = potion.tokenizer.normalizer
-    splitter = potion.tokenizer.pre_tokenizer
+def word_counts(model: StaticTable, texts: Iterable[str]) -> Counter:
+    """Counts the words of `texts` as the tokenizer of `model` splits them."""
+    normalizer = model.tokenizer.normalizer
+    splitter = model.tokenizer.pre_tokenizer
     counts: Counter = Counter()
     for text in texts:
         pieces = splitter.pre_tokenize_str(normalizer.normalize_str(text))
@@ -43,12 +44,18 @@ def _words(potion: StaticTable, texts: Iterable[str]) -> Counter:
     return counts
 
 
+def english_piece(token: str, alphabet: frozenset[str]) -> bool:
+    """True when every character of the piece, without its `##`, is in `alphabet`."""
+    body = token[2:] if token.startswith("##") and len(token) > 2 else token
+    return all(character in alphabet for character in body)
+
+
 def _wordpiece(tokens: Iterable[str]) -> models.WordPiece:
     vocab = {token: index for index, token in enumerate(tokens)}
     return models.WordPiece(vocab, unk_token="[UNK]", max_input_chars_per_word=100)
 
 
-class _Pieces:
+class Pieces:
     """Tokenizes words with one vocabulary, once per word."""
 
     def __init__(self, model: models.WordPiece):
@@ -61,7 +68,7 @@ class _Pieces:
         return self.cache[word]
 
 
-def _shares(sectors: Mapping[str, Counter], pieces: _Pieces) -> Counter:
+def _shares(sectors: Mapping[str, Counter], pieces: Pieces) -> Counter:
     """Each sector's token counts sum to 1; the sectors are then averaged."""
     shares: Counter = Counter()
     for words in sectors.values():
@@ -90,7 +97,7 @@ def _affinity(
     return {token: float(similarities[index]) for token, index in ids.items()}
 
 
-def _coverage(words: Counter, pieces: _Pieces) -> dict:
+def coverage(words: Counter, pieces: Callable[[str], tuple[str, ...]]) -> dict:
     total_words = sum(words.values())
     total = unknown = 0
     for word, count in words.items():
@@ -108,15 +115,18 @@ def build_vocab(
     domain_texts: Mapping[str, Iterable[str]],
     size: int = VOCAB_SIZE,
     report_texts: Mapping[str, Iterable[str]] | None = None,
+    english_filler: bool = False,
 ) -> VocabPlan:
     """Selects the vocabulary from embedded training text only.
 
-    `report_texts` are measured in `stats` and never rank a token.
+    `report_texts` are measured in `stats` and never rank a token. With
+    `english_filler`, a token that the training text never uses is only a candidate
+    when English text can produce it: its characters are in the kept alphabet.
     """
     potion_ids = potion.tokenizer.get_vocab()
-    potion_pieces = _Pieces(potion.tokenizer.model)
+    potion_pieces = Pieces(potion.tokenizer.model)
     sectors = {
-        name: _words(potion, texts) for name, texts in sorted(domain_texts.items())
+        name: word_counts(potion, texts) for name, texts in sorted(domain_texts.items())
     }
     domain: Counter = sum(sectors.values(), Counter())
 
@@ -124,7 +134,9 @@ def build_vocab(
     for word, count in domain.items():
         for character in word:
             characters[character] += count
-    wanted = set(ASCII) | {c for c, n in characters.items() if n >= MIN_CHAR_COUNT}
+    wanted = frozenset(ASCII) | {
+        c for c, n in characters.items() if n >= MIN_CHAR_COUNT
+    }
     mandatory = {
         token
         for c in wanted
@@ -144,7 +156,13 @@ def build_vocab(
     # Most Potion tokens never occur in embedded text. Filling those slots by spelling
     # would keep any word of the early letters, so they go by closeness of meaning.
     ranked = sorted(
-        (t for t in potion_ids if t not in mandatory and t not in SPECIALS),
+        (
+            t
+            for t in potion_ids
+            if t not in mandatory
+            and t not in SPECIALS
+            and (not english_filler or shares[t] or english_piece(t, wanted))
+        ),
         key=lambda token: (
             -shares[token],
             0 if shares[token] else -affinity[token],
@@ -158,7 +176,7 @@ def build_vocab(
 
     # Refine once: the new words make some counted pieces redundant, so their slots go
     # to the next ranked tokens. Fills that were never counted stay where they are.
-    draft = _Pieces(_wordpiece([*SPECIALS, *mandatory, *chosen, *new_words]))
+    draft = Pieces(_wordpiece([*SPECIALS, *mandatory, *chosen, *new_words]))
     used = set(_shares(sectors, draft))
     redundant = [token for token in chosen if shares[token] and token not in used]
     replacements = ranked[room : room + len(redundant)]
@@ -169,7 +187,7 @@ def build_vocab(
 
     from_potion = sorted({*mandatory, *kept}, key=potion_ids.__getitem__)
     tokens = (*SPECIALS, *from_potion, *sorted(new_words))
-    final = _Pieces(_wordpiece(tokens))
+    final = Pieces(_wordpiece(tokens))
     final_shares = _shares(sectors, final)
     order = sorted(
         range(len(tokens)), key=lambda i: (-final_shares[tokens[i]], tokens[i])
@@ -179,13 +197,13 @@ def build_vocab(
         ranks[index] = rank
 
     reported = {
-        name: _words(potion, texts) for name, texts in (report_texts or {}).items()
+        name: word_counts(potion, texts) for name, texts in (report_texts or {}).items()
     }
     reported = {"train": domain} | reported
     stats: dict = {
         name: {
-            "before": _coverage(words, potion_pieces),
-            "after": _coverage(words, final),
+            "before": coverage(words, potion_pieces),
+            "after": coverage(words, final),
         }
         for name, words in reported.items()
     }
@@ -196,6 +214,11 @@ def build_vocab(
     stats["dropped"] = len(set(potion_ids) - selected)
     stats["mandatory"] = len(mandatory) + len(SPECIALS)
     stats["used_in_train"] = sum(final_shares[token] > 0 for token in tokens)
+    stats["filler"] = sum(
+        not final_shares[token] and token not in mandatory and token not in SPECIALS
+        for token in tokens
+    )
+    stats["alphabet"] = "".join(sorted(wanted))
     stats["dropped_words"] = [
         word
         for word, _ in sorted(everywhere.items(), key=lambda item: (-item[1], item[0]))

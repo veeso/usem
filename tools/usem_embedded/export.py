@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -68,22 +69,28 @@ def write_json(path: Path, value: object) -> None:
     )
 
 
-def write_reference(model: StaticTable, path: Path) -> None:
+def write_reference(
+    model: StaticTable, path: Path, texts: Sequence[str] = FIXTURE_TEXTS
+) -> None:
     """Writes the token ids and vector of every fixture text."""
-    vectors = embed(model, FIXTURE_TEXTS)
-    texts = [
+    vectors = embed(model, texts)
+    entries = [
         {
             "text": text,
             "ids_with_unk": encode_ids(model, text, keep_unk=True),
             "vector": [float(f"{value:.9g}") for value in vector],
         }
-        for text, vector in zip(FIXTURE_TEXTS, vectors, strict=True)
+        for text, vector in zip(texts, vectors, strict=True)
     ]
-    write_json(path, {"texts": texts})
+    write_json(path, {"texts": entries})
 
 
 def export_model(
-    tokenizer_json: Path, rows: np.ndarray, recipe: dict, out: Path
+    tokenizer_json: Path,
+    rows: np.ndarray,
+    recipe: dict,
+    out: Path,
+    texts: Sequence[str] = FIXTURE_TEXTS,
 ) -> dict[str, str]:
     """Writes one esp-agent model folder and returns the SHA-256 of every file."""
     out.mkdir(parents=True, exist_ok=True)
@@ -91,7 +98,7 @@ def export_model(
     shutil.copyfile(tokenizer_json, out / "tokenizer.json")
     write_json(out / "config.json", {"normalize": True})
     write_json(out / "recipe.json", recipe)
-    write_reference(load_model(out), out / "reference.json")
+    write_reference(load_model(out), out / "reference.json", texts)
     names = (
         "config.json",
         "model.safetensors",

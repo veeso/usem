@@ -6,12 +6,13 @@ import numpy as np
 import pytest
 from safetensors.numpy import load_file
 
-from usem_embedded.image import breakdown, read_v1, write_image
-from usem_embedded.quantize import ENCODINGS, encode
+from usem_embedded.image import V1Header, breakdown, read_v1, read_v2, write_image
+from usem_embedded.quantize import ENCODINGS, decode, encode
 
 REFERENCE_DIR = os.environ.get("USEM_REFERENCE_DIR")
 VOCAB = bytes(range(1, 11))
 TABLE = np.linspace(-3, 2, 24, dtype=np.float32).reshape(6, 4)
+V1 = V1Header(3, 4, 1, 100, b"vocab")
 
 
 def v1_image(
@@ -90,6 +91,45 @@ def test_narrow_table_sets_dim():
 
     assert read_v1(image).dim == 2
     assert struct.unpack_from("<I", image, 40)[0] == 48
+
+
+@pytest.mark.parametrize("encoding", ["f32", "f16", "int8-table", "int8-row"])
+def test_read_v2_round_trip(encoding):
+    table = np.arange(12, dtype=np.float32).reshape(3, 4) - 5
+    encoded = encode(table, encoding)
+
+    header, stored = read_v2(write_image(V1, encoded, version=2))
+
+    assert (header["vocab_size"], header["dim"], header["unk_id"]) == (3, 4, 1)
+    assert (header["max_chars_per_word"], header["vocab_len"]) == (100, 5)
+    assert stored.encoding == encoding
+    assert np.array_equal(decode(stored), decode(encoded))
+
+
+@pytest.mark.parametrize(
+    "image",
+    [b"", b"ESPAGENT" + struct.pack("<I", 1) + bytes(52), v1_image()],
+    ids=["empty", "version 1 header", "version 1 image"],
+)
+def test_read_v2_rejects_bad_image(image):
+    with pytest.raises(ValueError):
+        read_v2(image)
+
+
+@pytest.mark.parametrize(("dtype", "scale_mode"), [(3, 0), (1, 2), (2, 0)])
+def test_read_v2_rejects_unknown_encoding(dtype, scale_mode):
+    image = bytearray(write_image(V1, encode(TABLE[:3], "int8-row")))
+    struct.pack_into("<II", image, 36, dtype, scale_mode)
+
+    with pytest.raises(ValueError, match="unknown dtype"):
+        read_v2(bytes(image))
+
+
+def test_read_v2_rejects_region_past_the_end():
+    image = write_image(V1, encode(TABLE[:3], "int8-row"))
+
+    with pytest.raises(ValueError, match="past the image"):
+        read_v2(image[:-1])
 
 
 @pytest.mark.parametrize("encoding", ENCODINGS)

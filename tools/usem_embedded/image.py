@@ -32,14 +32,35 @@ row order, and the table is row-major.
 import struct
 from dataclasses import dataclass
 
-from usem_embedded.quantize import Encoded
+import numpy as np
+
+from usem_embedded.quantize import Encoded, Encoding
 
 MAGIC = b"ESPAGENT"
 V1_HEADER = struct.Struct("<8s10I")
 V2_HEADER = struct.Struct("<8s14I")
 ALIGN = 4
 # `dtype` and `scale_mode` of each version 2 encoding.
-V2_CODES = {"f16": (1, 0), "int8-table": (2, 1), "int8-row": (2, 2)}
+V2_CODES: dict[Encoding, tuple[int, int]] = {
+    "f32": (0, 0),
+    "f16": (1, 0),
+    "int8-table": (2, 1),
+    "int8-row": (2, 2),
+}
+V2_FIELDS = (
+    "vocab_size",
+    "dim",
+    "unk_id",
+    "max_chars_per_word",
+    "vocab_offset",
+    "vocab_len",
+    "dtype",
+    "scale_mode",
+    "scales_offset",
+    "scales_len",
+    "table_offset",
+    "table_len",
+)
 
 
 @dataclass(frozen=True)
@@ -72,12 +93,15 @@ def _aligned(offset: int) -> int:
     return (offset + ALIGN - 1) // ALIGN * ALIGN
 
 
-def write_image(v1: V1Header, encoded: Encoded) -> bytes:
-    """Version 1 for f32, version 2 otherwise. The width comes from the table."""
+def write_image(v1: V1Header, encoded: Encoded, version: int = 1) -> bytes:
+    """Version 1 for f32, version 2 otherwise. The width comes from the table.
+
+    `version` only applies to f32, which `esp-agent-pack` writes as version 2.
+    """
     table = encoded.data.astype(encoded.data.dtype.newbyteorder("<")).tobytes()
     scales = encoded.scales.astype("<f4").tobytes()
     shared = (v1.vocab_size, encoded.data.shape[1], v1.unk_id, v1.max_chars_per_word)
-    if encoded.encoding == "f32":
+    if encoded.encoding == "f32" and version == 1:
         offset = _aligned(V1_HEADER.size + len(v1.vocab))
         header = V1_HEADER.pack(
             MAGIC,
@@ -107,6 +131,39 @@ def write_image(v1: V1Header, encoded: Encoded) -> bytes:
     )
     image = (header + v1.vocab).ljust(scales_offset, b"\0") + scales
     return image.ljust(table_offset, b"\0") + table
+
+
+def read_v2(image: bytes) -> tuple[dict[str, int], Encoded]:
+    """The header fields of a version 2 image by name, and its table as stored."""
+    if len(image) < V2_HEADER.size:
+        raise ValueError("the image is shorter than its header")
+    magic, version, *values = V2_HEADER.unpack_from(image)
+    if magic != MAGIC or version != 2:
+        raise ValueError("not a version 2 model image")
+    header = dict(zip(V2_FIELDS, values, strict=False))
+    encodings = {codes: name for name, codes in V2_CODES.items()}
+    codes = (header["dtype"], header["scale_mode"])
+    if codes not in encodings:
+        raise ValueError(f"unknown dtype and scale_mode {codes}")
+    encoding = encodings[codes]
+    rows, dim = header["vocab_size"], header["dim"]
+    dtype = {"f32": "<f4", "f16": "<f2"}.get(encoding, "i1")
+    table_len = rows * dim * np.dtype(dtype).itemsize
+    scales_len = {"f32": 0, "f16": 0, "int8-table": 4, "int8-row": 4 * rows}[encoding]
+    if (header["table_len"], header["scales_len"]) != (table_len, scales_len):
+        raise ValueError("a region does not have the size of its rows and width")
+    regions = (
+        (header["vocab_offset"], header["vocab_len"]),
+        (header["scales_offset"], scales_len),
+        (header["table_offset"], table_len),
+    )
+    if max(offset + length for offset, length in regions) > len(image):
+        raise ValueError("a region ends past the image")
+    offset = header["scales_offset"]
+    scales = np.frombuffer(image, "<f4", scales_len // 4, offset).astype(np.float32)
+    table = np.frombuffer(image, dtype, rows * dim, header["table_offset"])
+    stored = table.reshape(rows, dim).astype(np.dtype(dtype).newbyteorder("="))
+    return header, Encoded(encoding, stored, scales)
 
 
 def breakdown(image: bytes) -> dict[str, int]:
