@@ -1,0 +1,6 @@
+[submodule "experiments/usem-lab-en-splits"]
+	path = experiments/usem-lab-en-splits
+	url = https://huggingface.co/datasets/veeso/usem-lab-en-splits
+[submodule "experiments/usem-lab-potion-2m-embedded-en"]
+	path = experiments/usem-lab-potion-2m-embedded-en
+	url = https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en

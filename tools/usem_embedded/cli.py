@@ -1,0 +1,227 @@
+"""The `usem-embedded` command line."""
+
+import argparse
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+
+from usem_embedded.distill import distill_rows
+from usem_embedded.embed import load_model
+from usem_embedded.evaluate import (
+    Cases,
+    best_run,
+    measure,
+    objective,
+    score,
+    shortfalls,
+)
+from usem_embedded.export import export_model, write_json
+from usem_embedded.init import transfer_rows
+from usem_embedded.pins import (
+    POTION_MODEL_SHA256,
+    POTION_REPO,
+    POTION_REVISION,
+    POTION_TOKENIZER_SHA256,
+    TEACHER_REPO,
+    TEACHER_REVISION,
+)
+from usem_embedded.sources import SOURCES, fetch, write_lock
+from usem_embedded.split import build_dataset, domain_texts, report_texts
+from usem_embedded.train import Recipe, fine_tune, training_pairs
+from usem_embedded.vocab import build_vocab, read_plan, write_plan, write_tokenizer
+
+
+def run_fetch(args: argparse.Namespace) -> None:
+    for source in SOURCES:
+        print(f"fetching {source.name}", flush=True)
+        fetch(source, args.out)
+    lock = args.lock or args.out / "sources.lock.json"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    write_lock(SOURCES, lock)
+
+
+def run_build(args: argparse.Namespace) -> None:
+    manifest = build_dataset(args.sources, args.authored, args.out)
+    print(json.dumps(manifest, indent=1, sort_keys=True))
+
+
+def run_vocab(args: argparse.Namespace) -> None:
+    potion = load_model(args.potion, POTION_MODEL_SHA256, POTION_TOKENIZER_SHA256)
+    plan = build_vocab(
+        potion, domain_texts(args.dataset), report_texts=report_texts(args.dataset)
+    )
+    args.out.mkdir(parents=True, exist_ok=True)
+    write_tokenizer(plan, args.potion / "tokenizer.json", args.out / "tokenizer.json")
+    write_plan(plan, args.out / "plan.json")
+    print(json.dumps(plan.stats, indent=1))
+
+
+def run_rows(args: argparse.Namespace) -> None:
+    potion = load_model(args.potion, POTION_MODEL_SHA256, POTION_TOKENIZER_SHA256)
+    plan = read_plan(args.vocab / "plan.json")
+    args.out.mkdir(parents=True, exist_ok=True)
+    np.save(args.out / "transferred.npy", transfer_rows(plan, potion))
+    np.save(
+        args.out / "distilled.npy", distill_rows(plan, TEACHER_REPO, TEACHER_REVISION)
+    )
+
+
+def run_train(args: argparse.Namespace) -> None:
+    recipe = Recipe(lr=args.lr, epochs=args.epochs)
+    pairs = training_pairs(args.dataset)
+    rows = fine_tune(args.tokenizer, np.load(args.rows), pairs, recipe, args.out)
+    args.out.mkdir(parents=True, exist_ok=True)
+    np.save(args.out / "rows.npy", rows)
+
+
+# Candidate folders: which tokenizer and starting rows each one fine-tunes.
+CANDIDATES = {
+    "c1-potion-adapted": ("potion", True),
+    "c2-embedded-unadapted": ("transferred", False),
+    "c3-embedded-adapted": ("transferred", True),
+    "c4-embedded-student": ("distilled", True),
+}
+GRID = [(lr, epochs) for lr in (0.01, 0.05) for epochs in (1, 2, 3)]
+
+
+def potion_dir(path: Path | None) -> Path:
+    if path:
+        return path
+    from huggingface_hub import snapshot_download
+
+    files = ["model.safetensors", "tokenizer.json"]
+    return Path(
+        snapshot_download(POTION_REPO, revision=POTION_REVISION, allow_patterns=files)
+    )
+
+
+def run_sweep(args: argparse.Namespace) -> None:
+    folder = potion_dir(args.potion)
+    potion = load_model(folder, POTION_MODEL_SHA256, POTION_TOKENIZER_SHA256)
+    cases = Cases(args.dataset, "validation")
+    control = measure(potion, cases)
+    pairs = training_pairs(args.dataset)
+    lab = args.lab or args.out.parent / "lab"
+    log = args.out.parent / "runs.jsonl"
+    log.unlink(missing_ok=True)
+
+    def record(entry: dict) -> None:
+        with log.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(entry, sort_keys=True) + "\n")
+        print(json.dumps(entry, sort_keys=True), flush=True)
+
+    def summary(name: str, result: dict, **extra) -> dict:
+        keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+        entry = {"candidate": name} | {key: result[key] for key in keys} | extra
+        return entry | {
+            "objective": objective(entry),
+            "shortfalls": shortfalls(entry, control),
+        }
+
+    record(summary("c0-potion-base-2M", control))
+    for name, (start, trains) in CANDIDATES.items():
+        if start == "potion":
+            tokenizer, rows = folder / "tokenizer.json", potion.table
+        else:
+            tokenizer, rows = (
+                args.vocab / "tokenizer.json",
+                np.load(args.rows / f"{start}.npy"),
+            )
+        runs = []
+        for lr, epochs in GRID if trains else [(None, 0)]:
+            recipe = Recipe(lr=lr, epochs=epochs) if trains else None
+            out = args.out / f"{name}-lr{lr}-e{epochs}"
+            trained = fine_tune(tokenizer, rows, pairs, recipe, out) if recipe else rows
+            exported = export_model(tokenizer, trained, {"candidate": name}, out)
+            result = measure(load_model(out), cases)
+            entry = summary(name, result, lr=lr, epochs=epochs, sha256=exported)
+            record(entry)
+            runs.append(entry | {"rows": trained, "recipe": recipe})
+        chosen = best_run(runs)
+        details = {
+            "candidate": name,
+            "rows": start,
+            "recipe": asdict(chosen["recipe"]) if chosen["recipe"] else None,
+            "potion_revision": POTION_REVISION,
+            "teacher_revision": TEACHER_REVISION if start == "distilled" else None,
+        }
+        export_model(tokenizer, chosen["rows"], details, lab / name)
+
+
+def run_score(args: argparse.Namespace) -> None:
+    folder = potion_dir(args.potion)
+    control = score(folder, args.dataset, args.split)
+    results = {"c0-potion-base-2M": control}
+    for name in CANDIDATES:
+        results[name] = score(args.lab / name, args.dataset, args.split, control)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, results)
+    for name, result in results.items():
+        keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+        against = result.get("against_control", {})
+        print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
+
+
+def parser() -> argparse.ArgumentParser:
+    root = argparse.ArgumentParser(prog="usem-embedded")
+    commands = root.add_subparsers(required=True)
+
+    command = commands.add_parser("fetch", help="fetch and verify the pinned sources")
+    command.add_argument("--out", type=Path, required=True)
+    command.add_argument("--lock", type=Path)
+    command.set_defaults(run=run_fetch)
+
+    command = commands.add_parser("build", help="build the grouped split")
+    command.add_argument("--sources", type=Path, required=True)
+    command.add_argument("--authored", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_build)
+
+    command = commands.add_parser("vocab", help="select the embedded vocabulary")
+    command.add_argument("--potion", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_vocab)
+
+    command = commands.add_parser(
+        "rows", help="write the transferred and distilled rows"
+    )
+    command.add_argument("--potion", type=Path, required=True)
+    command.add_argument("--vocab", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_rows)
+
+    command = commands.add_parser("train", help="fine-tune rows with one recipe")
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--tokenizer", type=Path, required=True)
+    command.add_argument("--rows", type=Path, required=True)
+    command.add_argument("--lr", type=float, required=True)
+    command.add_argument("--epochs", type=int, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_train)
+
+    command = commands.add_parser("sweep", help="train the recipe grid on validation")
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--vocab", type=Path, required=True)
+    command.add_argument("--rows", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.add_argument("--potion", type=Path)
+    command.add_argument("--lab", type=Path)
+    command.set_defaults(run=run_sweep)
+
+    command = commands.add_parser("score", help="score C0 to C4 on one split")
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--split", choices=("validation", "test"), required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.add_argument("--potion", type=Path)
+    command.set_defaults(run=run_score)
+
+    return root
+
+
+def main() -> None:
+    args = parser().parse_args()
+    args.run(args)
