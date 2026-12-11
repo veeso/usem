@@ -1,0 +1,36 @@
+{
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "indentWidth": 2,
+  "lineWidth": 80,
+  "newLineKind": "lf",
+  "markdown": {
+    "textWrap": "maintain"
+  },
+  "toml": {},
+  "yaml": {},
+  "exec": {
+    "cwd": "${configDir}",
+    "commands": [
+      {
+        "command": "uv run --locked --only-group dev ruff format --stdin-filename {{file_path}} -",
+        "exts": ["py"],
+        "cacheKeyFiles": ["pyproject.toml", "uv.lock"]
+      }
+    ]
+  },
+  "excludes": [
+    ".agents",
+    ".claude",
+    ".superpowers",
+    ".venv",
+    "experiments",
+    "models",
+    "uv.lock"
+  ],
+  "plugins": [
+    "npm:@dprint/markdown@0.31.1@a7b9aa60d1bfbe0e565c4db70b896cb769a0bd4814969c4b762570e1c2a0bd5c",
+    "npm:@dprint/toml@0.11.3@0b2a3a138bd23728e338c759e1c0e0b11f8920579eedd9883ea433e9376103ac",
+    "npm:dprint-plugin-yaml@0.6.0@aee3873f443c9f749521ea171cd38ed381491123aa4530684dd0d6e3deb6727b",
+    "npm:@dprint/exec@0.9.1/plugin.json@3d65dde97cc4ed73616d0d9c7c446cd2679e7064ff8c128b6a59cdb1a6d09863"
+  ]
+}
