@@ -4,3 +4,6 @@
 [submodule "experiments/usem-lab-potion-2m-embedded-en"]
 	path = experiments/usem-lab-potion-2m-embedded-en
 	url = https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en
+[submodule "experiments/usem-lab-embedded-en-precision-width"]
+	path = experiments/usem-lab-embedded-en-precision-width
+	url = https://huggingface.co/veeso/usem-lab-embedded-en-precision-width

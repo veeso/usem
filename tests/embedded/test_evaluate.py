@@ -125,6 +125,14 @@ def test_shortfalls_apply_the_quality_limits(accuracy, hit, wrong, missed):
     assert shortfalls(candidate, control) == missed
 
 
+def test_shortfalls_use_the_given_loss_limit():
+    control = {"routing_accuracy": 0.40, "hit_at_3": 0.60, "wrong_actions": 10}
+    candidate = control | {"hit_at_3": 0.575}
+
+    assert shortfalls(candidate, control) == ["hit_at_3"]
+    assert shortfalls(candidate, control, max_loss=0.05) == []
+
+
 def run(name, accuracy, hit, missed):
     return {
         "name": name,

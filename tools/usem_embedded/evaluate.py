@@ -143,13 +143,15 @@ def paired_bootstrap(
     return float(differences.mean()), float(low), float(high)
 
 
-def shortfalls(candidate: Mapping, control: Mapping) -> list[str]:
+def shortfalls(
+    candidate: Mapping, control: Mapping, max_loss: float = MAX_LOSS_POINTS
+) -> list[str]:
     """The quality limits a candidate misses against the control on the same cases."""
     missed = [
         name
         for name in ("routing_accuracy", "hit_at_3")
         if candidate[name] <= RELATIVE_FLOOR * control[name]
-        or control[name] - candidate[name] > MAX_LOSS_POINTS + 1e-9
+        or control[name] - candidate[name] > max_loss + 1e-9
     ]
     if candidate["wrong_actions"] > control["wrong_actions"]:
         missed.append("wrong_actions")
