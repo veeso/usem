@@ -111,7 +111,7 @@ def test_tokenizer_loads_in_tokenizers_and_matches_plan(potion, tmp_path):
 
     tokenizer = Tokenizer.from_file(str(tmp_path / "tokenizer.json"))
     vocab = tokenizer.get_vocab()
-    assert tuple(sorted(vocab, key=vocab.get)) == plan.tokens
+    assert tuple(sorted(vocab, key=vocab.__getitem__)) == plan.tokens
     assert tokenizer.encode("motor").ids == [2, vocab["motor"], 3]
     assert plan.stats["squad"]["after"]["unk_rate"] == 0.0
     assert plan.stats["dropped_words"] == ["filler9"]

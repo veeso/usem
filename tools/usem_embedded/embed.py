@@ -10,6 +10,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 import numpy as np
 from safetensors.numpy import load_file
@@ -29,6 +30,16 @@ class StaticTable:
     tokenizer: Tokenizer
     table: np.ndarray
     unk_id: int
+
+
+class Encoder(Protocol):
+    """What `encode_ids` needs from a model."""
+
+    @property
+    def tokenizer(self) -> Tokenizer: ...
+
+    @property
+    def unk_id(self) -> int: ...
 
 
 def sha256_file(path: Path) -> str:
@@ -81,7 +92,7 @@ def load_tokenizer(path: Path) -> tuple[Tokenizer, int]:
     ]
 
 
-def encode_ids(model: StaticTable, text: str, keep_unk: bool = False) -> list[int]:
+def encode_ids(model: Encoder, text: str, keep_unk: bool = False) -> list[int]:
     ids = model.tokenizer.encode(text, add_special_tokens=False).ids[:MAX_TOKENS]
     return ids if keep_unk else [i for i in ids if i != model.unk_id]
 

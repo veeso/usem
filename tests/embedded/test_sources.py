@@ -1,4 +1,5 @@
 import json
+from typing import Any
 
 import pytest
 
@@ -15,7 +16,7 @@ from usem_embedded.sources import (
 def source(tmp_path, **overrides) -> Source:
     file = tmp_path / "manual.txt"
     file.write_text("Check the fuse.")
-    fields = {
+    fields: dict[str, Any] = {
         "name": "manual",
         "sector": "industrial-maintenance",
         "kind": "url",

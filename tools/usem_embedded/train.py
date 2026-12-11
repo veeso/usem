@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from datasets import Dataset
+from tokenizers import Tokenizer
 
 from usem_embedded.embed import encode_ids, load_tokenizer
 from usem_embedded.groups import stable_hash
@@ -84,6 +85,9 @@ def fine_tune(
 
     class Inference(StaticEmbedding):
         """Tokenizes like esp-agent: `[UNK]` dropped, at most 512 pieces."""
+
+        tokenizer: Tokenizer
+        unk_id: int
 
         def preprocess(self, inputs, prompt=None, **kwargs):
             batch = [encode_ids(self, text) for text in inputs]
