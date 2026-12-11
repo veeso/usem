@@ -9,10 +9,9 @@ budgets from measurements. Record the evidence before claiming a target passed.
 ## Where work belongs
 
 - **This GitHub repository** owns the family specification, shared development
-  tools, installed skills and submodule pins. Each model directory at the root
-  is a Git submodule pointing to its own Hugging Face model repository.
-  Never commit model files directly to this repository, including through
-  Git LFS.
+  tools, installed skills and submodule pins. Each model directory is a Git
+  submodule pointing to its own Hugging Face model repository. Never commit
+  model files directly to this repository, including through Git LFS.
 - **The Hugging Face submodule** owns that model's tokenizer, aligned weights,
   packed image, model-specific recipe, licenses, checksums and model card.
   Commit model changes inside its checkout. Keep reusable tooling shared by
@@ -22,13 +21,27 @@ budgets from measurements. Record the evidence before claiming a target passed.
   own `AGENTS.md` before editing it. The family issues live in
   `veeso/esp-agent`; qualify issue references when writing them on GitHub here.
 
+## Model folders
+
+Keep production and research models apart:
+
+- **`models/`** holds the µSEM releases, such as `models/usem-500k-en`.
+  Their Hugging Face repositories are named `usem-<size>-<language>`.
+- **`experiments/`** holds the µSEM Lab family: artifacts made to answer a
+  research question, such as converted, quantized or candidate tables.
+  Name their Hugging Face repositories and folders `usem-lab-<subject>`, for
+  example `experiments/usem-lab-potion-2m-precision`. A Lab model is never
+  a release. To ship a result, publish it as a new `models/` edition.
+
 ## Add or update a model
 
 1. Use the actual Hugging Face repository URL and an immutable commit from
-   that repository. Use a directory such as `usem-500k-en` for the English
-   500K edition. Keep private credentials out of the URL in `.gitmodules`.
+   that repository. Use a directory such as `models/usem-500k-en` for the
+   English 500K edition, or `experiments/usem-lab-<subject>` for a research
+   artifact. Keep private credentials out of the URL in `.gitmodules`.
 2. From the workspace root, register a new model with
-   `git submodule add <hugging-face-git-url> <model-directory>`. For an
+   `git submodule add <hugging-face-git-url> <model-directory>`, where
+   `<model-directory>` includes its `models/` or `experiments/` folder. For an
    existing entry, use `git submodule update --init -- <model-directory>`
    to check out the recorded revision. Fetch model binaries using the storage
    client required by the model repository.
