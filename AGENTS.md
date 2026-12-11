@@ -115,6 +115,41 @@ Use the experiment title as the top-level heading. Follow the
 
 [imrad]: https://writingcenter.gmu.edu/writing-resources/imrad/writing-an-imrad-report
 
+## Tooling
+
+[`uv`](https://docs.astral.sh/uv/) manages Python and the dependencies,
+[`dprint`](https://dprint.dev) formats Markdown, Python, TOML and YAML, and
+[`just`](https://just.systems) is the command interface. Use a `just` recipe
+when one exists; do not bypass it with an ad hoc `uv`, `ruff`, `ty` or `pytest`
+command. If a recurring task has no recipe, add a focused one under `just/`.
+Run `just` to list every command.
+
+| Command                     | Purpose                                              |
+| --------------------------- | ---------------------------------------------------- |
+| `just setup`                | Install every dependency from the lockfile           |
+| `just fmt`                  | Format the files; Python goes through ruff           |
+| `just fmt_check`            | Check formatting without changing files              |
+| `just lint`                 | Lint the Python code with ruff                       |
+| `just lint_fix`             | Apply the safe lint fixes                            |
+| `just typecheck`            | Type check the Python code with ty                   |
+| `just test`                 | Run the tests; extra arguments go to pytest          |
+| `just check`                | Run format check, lint, type check and tests         |
+| `just scan_secrets`         | Scan for secrets with TruffleHog                     |
+| `just audit_workflows`      | Audit the GitHub Actions workflows with zizmor       |
+| `just fetch_model <dir>`    | Check out one model submodule at its pinned revision |
+| `just usem_embedded <args>` | Run the embedded experiment tooling                  |
+
+- Run `just check` before committing. CI runs the same four gates, plus a
+  secret scan and a workflow audit.
+- Add or update dependencies with `uv add`, and commit `uv.lock` with the change.
+  Recipes use `--locked`, so they fail when the lockfile is stale.
+- Run `just audit_workflows` after any change under `.github/workflows/`. Pin
+  actions to a full commit SHA with the version in a comment.
+- One test needs the pinned Potion model and is skipped unless `USEM_POTION_DIR`
+  points to it.
+- When CI job names change, update the required status checks in the `main`
+  branch ruleset.
+
 ## Installed skills
 
 Read the relevant `SKILL.md` under [`.agents/skills`](.agents/skills) before
@@ -142,6 +177,8 @@ maintainer before creating the branch.
 
 Use Git in the existing checkout. Never use Git worktrees. Keep scratch
 files and logs in a system temporary directory created with `mktemp -d`.
+Follow the [AI Policy](AI_POLICY.md): never add AI attribution to commits or
+pull requests, and fill in the AI disclosure of the pull request template.
 Review the staged diff and use Conventional Commits. Obtain the maintainer's
 approval before opening a GitHub issue. Open pull requests as drafts unless
 the maintainer asks for a ready-for-review PR.
