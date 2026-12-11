@@ -1,0 +1,45 @@
+# µSEM — Micro Static Embedding Models
+
+![µSEM logotype](logotype-200.png)
+
+µSEM is a family of static embedding models for microcontrollers. A firmware
+author reserves a known amount of flash for language support and still matches
+a paraphrased command or finds the right passage in a manual.
+
+The family targets µSEM-250K, µSEM-500K and µSEM-1M. The goal is for each
+packed model to stay under 1 MB and keep more than 95% of the pinned
+`potion-base-2M` score on both command routing and manual retrieval. esp-agent
+runs them.
+
+Read the [family specification](specification.md), the
+[release models](models.md) and the [experiment reports](experiments/index.md).
+The code lives in the [GitHub repository](https://github.com/veeso/usem), and
+the [esp-agent family tracker](https://github.com/veeso/esp-agent/issues/111)
+records research decisions, evidence and the next experiment.
+
+## Release models
+
+No release has been published yet.
+
+<!-- markdownlint-disable MD013 -->
+
+| Model on Hugging Face | Parameters | Language | Pinned revision | Model license |
+| --------------------- | ---------: | -------- | --------------- | ------------- |
+
+<!-- markdownlint-enable MD013 -->
+
+## Experimental models
+
+µSEM Lab artifacts answer a research question and are never releases. Each
+one comes from an [experiment report](experiments/index.md).
+
+<!-- markdownlint-disable MD013 -->
+
+| Model on Hugging Face                                                                                     |           Parameters | Language | Pinned revision                                                                                                                | Model license    |
+| --------------------------------------------------------------------------------------------------------- | -------------------: | -------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| [usem-lab-en-splits](https://huggingface.co/datasets/veeso/usem-lab-en-splits)                            |              dataset | English  | [`fe1cb89`](https://huggingface.co/datasets/veeso/usem-lab-en-splits/commit/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd)          | other (see card) |
+| [usem-lab-potion-2m-embedded-en](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en)             |            1,024,000 | English  | [`24153ed`](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/commit/24153ed1a280396342271b3163d1174b1764e4cb)       | MIT              |
+| [usem-lab-embedded-en-precision-width](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width) | 256,000 to 1,024,000 | English  | [`5fc3458`](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width/commit/5fc34580094be7c7b2da6e43f489a884649d4e46) | MIT              |
+| [usem-lab-embedded-en-vocab-size](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size)           | 256,000 to 1,024,000 | English  | [`b9d9351`](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size/commit/b9d9351b6186e4a582987ccdb2e5b6f9d83c2967)      | MIT              |
+
+<!-- markdownlint-enable MD013 -->

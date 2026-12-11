@@ -7,7 +7,7 @@ POTION_TOKENIZER_SHA256 = (
     "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50"
 )
 
-# Shape of the candidate: the µSEM-1M shape of spec.md.
+# Shape of the candidate: the µSEM-1M shape of docs/src/specification.md.
 VOCAB_SIZE = 16_000
 DIM = 64
 MAX_TOKENS = 512

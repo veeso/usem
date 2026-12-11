@@ -1,7 +1,9 @@
 # Working on µSEM
 
-Read the [family specification](spec.md), the assigned esp-agent research issue and the latest
-decision in the [family tracker](https://github.com/veeso/esp-agent/issues/111)
+Read the [family specification](docs/src/specification.md), published at
+<https://usem.veeso.dev/specification.html>, the assigned esp-agent research
+issue and the latest decision in the
+[family tracker](https://github.com/veeso/esp-agent/issues/111)
 before choosing a model, dataset or experiment. The family targets 250K,
 500K and 1M embedding weights. The specification distinguishes proposed
 budgets from measurements. Record the evidence before claiming a target passed.
@@ -52,8 +54,9 @@ two apart too: **Release models** lists only `models/` entries, and
 The README of every model in `models/` MUST show the µSEM logo. Load the image
 from `https://usem.veeso.dev/logo-200.png`, for example with
 `![µSEM logo](https://usem.veeso.dev/logotype-200.png)`. Do not copy the image into
-the model repository. That URL does not exist yet; use it anyway, and do not
-replace it with a local or third-party copy.
+the model repository. The website serves the image from
+`docs/src/logo-200.png`; do not replace the URL with a local or third-party
+copy.
 
 ## Add or update a model
 
@@ -88,6 +91,19 @@ replace it with a local or third-party copy.
    the linked revision equals the staged submodule commit. Remove the
    "No release has been published yet." sentence when adding the first
    release.
+6. In the same commit, update the matching table on the website index,
+   `docs/src/index.md`. It mirrors the README registry without the
+   `Submodule` column. Releasing a model adds a row to the **Release models**
+   table in both the README and `docs/src/index.md`, and removes the "No
+   release has been published yet." sentence from both and from
+   `docs/src/models.md`.
+
+### Document release models
+
+Every release in `models/` has its own section in `docs/src/models.md`, with
+the facts listed on that page. Any change to a release, such as a new revision,
+a pin change, a rename, a removal or new measurements, updates that section in
+the same pull request.
 
 ## Run and hand off an experiment
 
@@ -111,8 +127,11 @@ replace it with a local or third-party copy.
 
 Every experiment must produce a research report in this repository, including
 experiments that fail or stop early. Save it as
-`docs/yyyy-mm-dd-{slug_of_the_experiment_title}.md`, using the report date
-and the lowercase, hyphen-separated experiment title.
+`docs/src/experiments/yyyy-mm-dd-{slug_of_the_experiment_title}.md`, using the
+report date and the lowercase, hyphen-separated experiment title. Add it to the
+end of the Experiments section in `docs/src/SUMMARY.md` and to the list in
+`docs/src/experiments/index.md`, then check it with `just book`. Reports link
+the specification as `../specification.md`.
 
 Use the experiment title as the top-level heading. Follow the
 [IMRaD research report format][imrad] with these second-level headings in order.
@@ -151,11 +170,16 @@ Run `just` to list every command.
 | `just check`                | Run format check, lint, type check and tests         |
 | `just scan_secrets`         | Scan for secrets with TruffleHog                     |
 | `just audit_workflows`      | Audit the GitHub Actions workflows with zizmor       |
+| `just book`                 | Build the website into `docs/book`                   |
+| `just book_serve`           | Serve the website locally and rebuild on changes     |
 | `just fetch_model <dir>`    | Check out one model submodule at its pinned revision |
 | `just usem_embedded <args>` | Run the embedded experiment tooling                  |
 
 - Run `just check` before committing. CI runs the same four gates, plus a
   secret scan and a workflow audit.
+- CI also builds the website and deploys it from `main` to
+  <https://usem.veeso.dev>. The `Website` job is a required check.
+- `just book` needs mdBook 0.5.4 and mdbook-mermaid installed locally.
 - Add or update dependencies with `uv add`, and commit `uv.lock` with the change.
   Recipes use `--locked`, so they fail when the lockfile is stale.
 - Run `just audit_workflows` after any change under `.github/workflows/`. Pin

@@ -495,5 +495,5 @@ entry vocabulary already finds more manual answers than Potion's.
 [r84]: 2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md
 [r88]: 2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md
 [ref]: https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/tree/24153ed1a280396342271b3163d1174b1764e4cb
-[spec]: ../spec.md
+[spec]: ../specification.md
 [split]: https://huggingface.co/datasets/veeso/usem-lab-en-splits/tree/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd

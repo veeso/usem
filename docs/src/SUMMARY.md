@@ -1,0 +1,19 @@
+# Summary
+
+[µSEM](index.md)
+
+# Specification
+
+- [Family specification](specification.md)
+
+# Models
+
+- [Release models](models.md)
+
+# Experiments
+
+- [Experiment reports](experiments/index.md)
+  - [Train the first ESP-focused embedding model starting from Potion 2M](experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md)
+  - [Compare narrower and lower-precision variants of the embedded reference model](experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md)
+  - [Measure low-precision embedding inference on the ESP32-S3](experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md)
+  - [Shrink the embedded vocabulary without losing token-to-row alignment](experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md)

@@ -160,7 +160,7 @@ and precision fixtures provide inputs for those experiments.
 [reference]: https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/tree/24153ed1a280396342271b3163d1174b1764e4cb/c3-embedded-adapted
 [shapes]: https://github.com/veeso/esp-agent/issues/87
 [source]: https://github.com/veeso/esp-agent/blob/b4bb59c9459847ca366d62bcebdabde284595d09/docs/src/usem/index.md#low-precision-tables-on-the-esp32-s3
-[spec]: ../spec.md
+[spec]: ../specification.md
 [split]: https://huggingface.co/datasets/veeso/usem-lab-en-splits/tree/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd
 [tracker]: https://github.com/veeso/esp-agent/issues/111
 [variants]: https://huggingface.co/veeso/usem-lab-embedded-en-precision-width/tree/5fc34580094be7c7b2da6e43f489a884649d4e46

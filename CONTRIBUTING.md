@@ -5,7 +5,7 @@ and the [AI Policy](AI_POLICY.md) before you start.
 
 ## Before you start
 
-- Read the [family specification](spec.md) and the
+- Read the [family specification](docs/src/specification.md) and the
   [family tracker](https://github.com/veeso/esp-agent/issues/111).
 - Open an issue before a large change, so we can agree on it first.
 - Research issues live in [esp-agent](https://github.com/veeso/esp-agent/issues).
@@ -50,8 +50,8 @@ Use `just fmt` to format files and `just lint_fix` to apply safe lint fixes.
 
 Model files never go into this repository. Each model lives in its own Hugging
 Face repository and is added here as a Git submodule. Every experiment needs a
-report under `docs/`, even when it fails. [AGENTS.md](AGENTS.md) describes both
-workflows in detail.
+report under `docs/src/experiments/`, even when it fails.
+[AGENTS.md](AGENTS.md) describes both workflows in detail.
 
 ## Pull requests
 

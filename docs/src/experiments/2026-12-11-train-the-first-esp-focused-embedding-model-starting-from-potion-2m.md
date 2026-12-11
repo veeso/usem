@@ -310,5 +310,5 @@ vocabulary should limit the filler to pieces that English text can produce.
 [i111]: https://github.com/veeso/esp-agent/issues/111
 [i112]: https://github.com/veeso/esp-agent/issues/112
 [lab]: https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/tree/24153ed1a280396342271b3163d1174b1764e4cb
-[spec]: ../spec.md
+[spec]: ../specification.md
 [split]: https://huggingface.co/datasets/veeso/usem-lab-en-splits/tree/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd
