@@ -23,6 +23,7 @@
     ".claude",
     ".superpowers",
     ".venv",
+    "docs/book",
     "experiments",
     "models",
     "uv.lock"

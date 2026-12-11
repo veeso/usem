@@ -1,0 +1,20 @@
+# Experiment reports
+
+Every µSEM Lab experiment publishes an IMRaD report here, including the ones
+that fail. The results are research evidence, not releases. The models they
+produce are listed as experimental models on the [home page](../index.md).
+
+Reports are listed oldest first.
+
+- [Train the first ESP-focused embedding model starting from Potion 2M](2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md),
+  2026-12-11. A vocabulary tailored to embedded work packs into 4,340,136 bytes
+  instead of 8,015,136 and meets every board limit on the ESP32-S3.
+- [Compare narrower and lower-precision variants of the embedded reference model](2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md),
+  2026-12-11. At width 64, F16 and INT8 per row keep the reference scores,
+  while every 32 and 16 dimension variant loses far more than allowed.
+- [Measure low-precision embedding inference on the ESP32-S3](2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md),
+  2026-12-11. INT8 with one scale per row shrinks the firmware image from
+  4,562,384 to 1,609,824 bytes and searches faster than F32 on the board.
+- [Shrink the embedded vocabulary without losing token-to-row alignment](2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md),
+  2026-12-11. On validation, vocabularies of 16,000 and 8,000 entries stay
+  within every limit and 4,000 entries do not.

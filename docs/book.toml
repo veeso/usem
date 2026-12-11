@@ -1,0 +1,23 @@
+[book]
+title = "µSEM"
+description = "Micro Static Embedding Models: static embedding models for microcontrollers."
+authors = ["Christian Visintin"]
+language = "en"
+src = "src"
+
+[build]
+create-missing = false
+
+[output.html]
+cname = "usem.veeso.dev"
+default-theme = "light"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/veeso/usem"
+edit-url-template = "https://github.com/veeso/usem/edit/main/docs/{path}"
+site-url = "/"
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
+
+[preprocessor]
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"

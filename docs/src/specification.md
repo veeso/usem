@@ -245,4 +245,4 @@ closing the parent.
 [i111]: https://github.com/veeso/esp-agent/issues/111
 [m08]: https://github.com/veeso/esp-agent/milestone/2
 [potion]: https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da
-[r88]: docs/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md
+[r88]: experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md

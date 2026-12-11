@@ -11,7 +11,7 @@ Fixes #
 ## Checklist
 
 - [ ] I have read the [AI Policy](https://github.com/veeso/usem/blob/main/AI_POLICY.md).
-- [ ] If this change adds or updates a model or an experiment, I have updated the model registry in the README and the experiment report under `docs/`.
+- [ ] If this change adds or updates a model or an experiment, I have updated the model tables in the README and `docs/src/index.md`, the release page `docs/src/models.md` and the experiment report under `docs/src/experiments/`.
 - [ ] `just check` passes locally.
 - [ ] My commits follow the [Conventional Commits](https://www.conventionalcommits.org) format.
 
