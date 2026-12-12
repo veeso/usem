@@ -10,3 +10,6 @@
 [submodule "experiments/usem-lab-embedded-en-vocab-size"]
 	path = experiments/usem-lab-embedded-en-vocab-size
 	url = https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size
+[submodule "experiments/usem-lab-embedded-en-4k-retrain"]
+	path = experiments/usem-lab-embedded-en-4k-retrain
+	url = https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain

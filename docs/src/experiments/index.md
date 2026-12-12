@@ -18,3 +18,6 @@ Reports are listed oldest first.
 - [Shrink the embedded vocabulary without losing token-to-row alignment](2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md),
   2026-12-11. On validation, vocabularies of 16,000 and 8,000 entries stay
   within every limit and 4,000 entries do not.
+- [Test whether retraining makes a 4,000 entry vocabulary usable](2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md),
+  2026-12-12. Retrained 4,000 × 128 still makes 19 wrong actions on validation
+  against 10 for the reference, so the 4,000 entry vocabulary is dropped.

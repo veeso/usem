@@ -21,7 +21,11 @@ table leaves more flash for application code, manuals and indexes.
 
 ## Which models to build
 
-Target three parameter counts: **µSEM-250K, µSEM-500K and µSEM-1M**.
+Target two parameter counts: **µSEM-500K and µSEM-1M**. A 250K member was
+planned and dropped by the maintainer on 2026-12-12. Its 4,000 × 64 shape fails
+the limits even after retraining ([#117 report][r117]), and the 16 dimension
+projection of the [#84 report][r84] failed untrained. 16,000 × 16 and
+8,000 × 32 were not trained.
 The name rounds the number of learned weights in the embedding table.
 Multiply the vocabulary size by the vector width to get that count.
 The model card gives the exact shape, precision and packed size. English
@@ -37,18 +41,17 @@ encoding on the smaller models.
 
 | Family member | Approximate weights | Vocabulary entries × values per entry to compare |
 | ------------- | ------------------: | ------------------------------------------------ |
-| µSEM-250K     |             256,000 | 16,000 × 16 · 8,000 × 32 · 4,000 × 64            |
-| µSEM-500K     |             512,000 | 16,000 × 32 · 8,000 × 64 · 4,000 × 128           |
+| µSEM-500K     |             512,000 | 16,000 × 32 · 8,000 × 64                         |
 | µSEM-1M       |           1,024,000 | 16,000 × 64 · 8,000 × 128                        |
 
 **Start with µSEM-500K.** Compare 16,000 × 32 with 8,000 × 64 first.
 Both use subsets of the embedded vocabulary, and the second keeps
-Potion's vector width. Then test 4,000 × 128, the wide end of the same
-row. At INT8 its weights also take 512,000 bytes. It gives each entry a
-richer vector, but may split an unfamiliar term into more pieces. On the
-other hand, its tokenizer has fewer entries to store. The relevant
-comparison is how often each finds the right manual passage, how much
-flash the complete image takes, and how quickly it answers on the board.
+Potion's vector width. 4,000 × 128 was tested and dropped ([#117 report][r117]).
+Retraining with the negative commands in the loss left 19 wrong actions on
+validation against 10 for the 16,000 entry reference, and the shape also missed
+the peak heap and warm search limits on the board. The relevant comparison is
+how often each remaining shape finds the right manual passage, how much flash
+the complete image takes, and how quickly it answers on the board.
 
 No member uses more than 16,000 entries. Potion has 29,528 entries and 64
 dimensions. A 16,000 entry vocabulary chosen from embedded text already
@@ -58,8 +61,8 @@ text, so a larger vocabulary would mostly add entries the firmware never
 reads. For 128 dimensions, train a wider student and compare it with the
 narrower candidates. Duplicating columns adds no information. Use the same
 licensed training split and record any extra training so its effect is
-visible. Apply the same comparison to 250K, where flash matters most, and 1M,
-where the extra weights should buy better command or retrieval quality.
+visible. Apply the same comparison to 1M, where the extra weights should buy
+better command or retrieval quality.
 
 For each member, aim for dedicated Italian, French, German, Chinese and
 Spanish editions alongside English. Also target **one shared six-language
@@ -81,8 +84,8 @@ whether the model works beyond those 24 examples.
   intent and the percentage of manual queries that return a relevant passage
   in the first three hits (Hit@3). On identical held-out inputs, each score
   must exceed **0.95 × the corresponding Potion score**. Also limit the loss
-  on each measure to **2 percentage points** for 1M, **3 points** for 500K
-  and **5 points** for 250K. Report general-English retrieval
+  on each measure to **2 percentage points** for 1M and **3 points** for
+  500K. Report general-English retrieval
   separately, with the same loss limits. Count unsupported or ambiguous
   commands that cause a wrong action separately and allow no increase.
 - **Language quality.** Score each dedicated edition on human-reviewed commands
@@ -97,8 +100,8 @@ whether the model works beyond those 24 examples.
   at 240 MHz with PSRAM disabled. Aim for a complete packed model **under
   1 MB (1,000,000 bytes)**, including tokenizer, weights, scales, headers
   and padding. Every dedicated language edition must fit in **2 MB
-  (2,000,000 bytes)**. The tighter proposed ceilings for 250K and 500K are
-  1 MiB and 1.5 MiB, respectively. Only the shared multilingual image may
+  (2,000,000 bytes)**. The tighter proposed ceiling for 500K is
+  1.5 MiB. Only the shared multilingual image may
   exceed 2 MB. Require a smaller total firmware
   image than Potion and zero allocations on warmed search. As a
   proposed latency limit, allow 25% above Potion's warm mean on the same
@@ -120,8 +123,8 @@ candidate and what it missed.
 
 ## What each 0.8 issue delivers
 
-Start at the [µSEM family issue, #111][i111]. It tracks decisions for 250K,
-500K and 1M, the evidence behind each decision and which issue can move next.
+Start at the [µSEM family issue, #111][i111]. It tracks decisions for 500K
+and 1M, the evidence behind each decision and which issue can move next.
 All nine research issues belong to [milestone 0.8][m08].
 
 Before closing an experiment, record what it settled in #111 and link the
@@ -163,7 +166,8 @@ tokenizers and aligned tables for the equal-parameter comparisons in #87.
 
 **R-07 [#87][i87]** — Choose the shape for each parameter count. At fixed
 vocabulary, measure the effect of width alone. Then compare shapes within
-each row of the family table at the same precision. Start at 500K. Prefer
+each row of the family table at the same precision. Start at 500K, where
+4,000 × 128 is out of the comparison ([#117][i117]). Prefer
 the best validation retrieval score among candidates that meet the command,
 size and latency limits. Break ties with smaller packed size, then lower
 board latency. Rebuild indexes for each model and reject stale identities.
@@ -201,7 +205,7 @@ generation experiments. The family release can proceed independently of them.
 1. Keep each model in its own Hugging Face Git submodule at the root of this
    workspace, which lives at `../usem/` relative to the esp-agent repository.
    For example, `../usem/usem-500k-en/` and
-   `../usem/usem-250k-it/` each track their own Hugging Face model
+   `../usem/usem-500k-it/` each track their own Hugging Face model
    repository. Keep the aligned tokenizer and weights, training or conversion
    recipe, provenance and model card with the model.
 2. Run every candidate through esp-agent on a **local-only `bench` branch**.
@@ -243,6 +247,9 @@ closing the parent.
 [i109]: https://github.com/veeso/esp-agent/issues/109
 [i110]: https://github.com/veeso/esp-agent/issues/110
 [i111]: https://github.com/veeso/esp-agent/issues/111
+[i117]: https://github.com/veeso/esp-agent/issues/117
 [m08]: https://github.com/veeso/esp-agent/milestone/2
 [potion]: https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da
+[r117]: experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md
+[r84]: experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md
 [r88]: experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md

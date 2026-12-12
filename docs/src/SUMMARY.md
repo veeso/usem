@@ -22,3 +22,4 @@
   - [Compare narrower and lower-precision variants of the embedded reference model](experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md)
   - [Measure low-precision embedding inference on the ESP32-S3](experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md)
   - [Shrink the embedded vocabulary without losing token-to-row alignment](experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md)
+  - [Test whether retraining makes a 4,000 entry vocabulary usable](experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md)
