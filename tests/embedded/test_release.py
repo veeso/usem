@@ -165,3 +165,17 @@ def test_evidence_judges_against_potion_and_the_reference(lab):
 def test_evidence_refuses_scores_of_other_cases(lab):
     with pytest.raises(ValueError, match="cases"):
         evidence("usem-500k-en", *evidence_inputs({"other": True}))
+
+
+@pytest.mark.parametrize("damage", ["missing", "other shape"])
+def test_check_release_names_a_missing_or_wrong_manifest(lab, tmp_path, damage):
+    out = tmp_path / "out"
+    build_release("usem-500k-en", lab, out)
+    if damage == "missing":
+        (out / "manifest.json").unlink()
+    else:
+        manifest = json.loads((out / "manifest.json").read_text())
+        manifest["vocab_size"] += 1
+        (out / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ModelError, match="manifest.json"):
+        check_release(out)

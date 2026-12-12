@@ -27,7 +27,8 @@ repository name in paths and code.
    Record the commit.
 6. **Download the pinned commit.** Download it into a new folder, then run
    `shasum -a 256 -c SHA256SUMS` and `just usem_embedded release-check --folder
-   <folder>`. The check names the damaged or missing file. A download made
+   <folder>`. The check names the damaged or missing model file, or a `manifest.json` that does
+   not describe the image. A download made
    without Git LFS leaves a pointer of about 130 bytes in `packed.bin`, which
    fails here.
 7. **Check the host and the board.** On the local, unpushed `bench` branch of

@@ -26,7 +26,7 @@ reads its files, and firmware can keep `packed.bin` in flash.
 | Fact                    | Value                                                                                                                  |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Hugging Face repository | [veeso/usem-500k-en](https://huggingface.co/veeso/usem-500k-en)                                                        |
-| Pinned revision         | [`96f9280`](https://huggingface.co/veeso/usem-500k-en/commit/96f9280553c1e8e862897b981ef15bb2cdc58ef3), after tag `v1` |
+| Pinned revision         | [`9f24433`](https://huggingface.co/veeso/usem-500k-en/commit/9f244336ad4afca03670eed4240cb1260a53e46c), after tag `v1` |
 | Vocabulary × width      | 8,000 × 64                                                                                                             |
 | Parameters              | 512,000                                                                                                                |
 | Precision               | INT8, one scale per row                                                                                                |
@@ -70,7 +70,8 @@ The [model README](https://huggingface.co/veeso/usem-500k-en) has the full table
 board configuration and the loader for a microcontroller. The release came from
 the reports of [#88](experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md),
 [#84](experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md),
-[#86](experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md),
+[#85](experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md),
+[#86](experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md),
 [#87](experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md) and
 [#89](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md).
 
@@ -85,7 +86,7 @@ reads its files, and firmware can keep `packed.bin` in flash.
 | Fact                    | Value                                                                                                                |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Hugging Face repository | [veeso/usem-1m-en](https://huggingface.co/veeso/usem-1m-en)                                                          |
-| Pinned revision         | [`2311d8c`](https://huggingface.co/veeso/usem-1m-en/commit/2311d8cf6b5ab99a1a3f51b4fd63e19ca66d0d1a), after tag `v1` |
+| Pinned revision         | [`c6a06b2`](https://huggingface.co/veeso/usem-1m-en/commit/c6a06b2964178ca0300ff1d369889454f294f26c), after tag `v1` |
 | Vocabulary × width      | 16,000 × 64                                                                                                          |
 | Parameters              | 1,024,000                                                                                                            |
 | Precision               | INT8, one scale per row                                                                                              |
@@ -128,7 +129,8 @@ The [model README](https://huggingface.co/veeso/usem-1m-en) has the full tables,
 board configuration and the loader for a microcontroller. The release came from
 the reports of [#88](experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md),
 [#84](experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md),
-[#86](experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md),
+[#85](experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md),
+[#86](experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md),
 [#87](experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md) and
 [#89](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md).
 

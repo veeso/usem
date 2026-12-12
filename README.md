@@ -28,8 +28,8 @@ Pick µSEM-500K-en when the model must fit in about 700 KB of flash, and
 
 | Model on Hugging Face                                     | Parameters | Language | Submodule                                  | Pinned revision                                                                                        | Model license |
 | --------------------------------------------------------- | ---------: | -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------- |
-| [µSEM-500K-en](https://huggingface.co/veeso/usem-500k-en) |    512,000 | English  | [models/usem-500k-en](models/usem-500k-en) | [`96f9280`](https://huggingface.co/veeso/usem-500k-en/commit/96f9280553c1e8e862897b981ef15bb2cdc58ef3) | MIT           |
-| [µSEM-1M-en](https://huggingface.co/veeso/usem-1m-en)     |  1,024,000 | English  | [models/usem-1m-en](models/usem-1m-en)     | [`2311d8c`](https://huggingface.co/veeso/usem-1m-en/commit/2311d8cf6b5ab99a1a3f51b4fd63e19ca66d0d1a)   | MIT           |
+| [µSEM-500K-en](https://huggingface.co/veeso/usem-500k-en) |    512,000 | English  | [models/usem-500k-en](models/usem-500k-en) | [`9f24433`](https://huggingface.co/veeso/usem-500k-en/commit/9f244336ad4afca03670eed4240cb1260a53e46c) | MIT           |
+| [µSEM-1M-en](https://huggingface.co/veeso/usem-1m-en)     |  1,024,000 | English  | [models/usem-1m-en](models/usem-1m-en)     | [`c6a06b2`](https://huggingface.co/veeso/usem-1m-en/commit/c6a06b2964178ca0300ff1d369889454f294f26c)   | MIT           |
 
 <!-- markdownlint-enable MD013 -->
 

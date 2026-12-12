@@ -169,17 +169,32 @@ def _listed_sums(folder: Path) -> dict[str, str]:
     return sums
 
 
+def _check_manifest(folder: Path, shape: tuple[int, ...], packed_bytes: int) -> None:
+    """`manifest.json` is what a catalog reads, so it must exist and match the image."""
+    path = folder / "manifest.json"
+    if not path.is_file():
+        raise ModelError(f"{path} is missing")
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    found = (manifest.get("vocab_size"), manifest.get("dim"))
+    if (
+        found != tuple(shape)
+        or manifest.get("breakdown", {}).get("total") != packed_bytes
+    ):
+        raise ModelError(f"{path} does not describe the image of this folder")
+
+
 def check_release(folder: Path) -> float:
     """Checks a release folder as firmware would receive it.
 
     Every file must match `SHA256SUMS`, `packed.bin` must decode to the rows of the
-    folder, and the host must reproduce every vector of `reference.json`. Returns the
+    folder, `manifest.json` must describe that image, and the host must reproduce every vector of `reference.json`. Returns the
     largest difference of a vector component.
     """
     _check_sums(folder, _listed_sums(folder))
-    check_image(folder)
-    path = folder / "reference.json"
+    _, image = check_image(folder)
     model = load_model(folder)
+    _check_manifest(folder, model.table.shape, len(image))
+    path = folder / "reference.json"
     entries = json.loads(path.read_text(encoding="utf-8"))["texts"]
     texts = [entry["text"] for entry in entries]
     vectors = embed(model, texts)
