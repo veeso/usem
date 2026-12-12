@@ -22,12 +22,16 @@ records research decisions, evidence and the next experiment.
 
 ## Release models
 
-No release has been published yet.
+Pick µSEM-500K-en when the model must fit in about 700 KB of flash, and
+µSEM-1M-en when you can spare 1.3 MB for higher scores. The
+[release models page](models.md) compares them.
 
 <!-- markdownlint-disable MD013 -->
 
-| Model on Hugging Face | Parameters | Language | Pinned revision | Model license |
-| --------------------- | ---------: | -------- | --------------- | ------------- |
+| Model on Hugging Face                                     | Parameters | Language | Pinned revision                                                                                        | Model license |
+| --------------------------------------------------------- | ---------: | -------- | ------------------------------------------------------------------------------------------------------ | ------------- |
+| [µSEM-500K-en](https://huggingface.co/veeso/usem-500k-en) |    512,000 | English  | [`9f24433`](https://huggingface.co/veeso/usem-500k-en/commit/9f244336ad4afca03670eed4240cb1260a53e46c) | MIT           |
+| [µSEM-1M-en](https://huggingface.co/veeso/usem-1m-en)     |  1,024,000 | English  | [`c6a06b2`](https://huggingface.co/veeso/usem-1m-en/commit/c6a06b2964178ca0300ff1d369889454f294f26c)   | MIT           |
 
 <!-- markdownlint-enable MD013 -->
 

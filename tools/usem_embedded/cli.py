@@ -30,6 +30,7 @@ from usem_embedded.pins import (
     TEACHER_REPO,
     TEACHER_REVISION,
 )
+from usem_embedded.release import build_release, check_release, evidence
 from usem_embedded.retrain import (
     check_inputs,
     decide,
@@ -241,6 +242,26 @@ def run_score_vocab_sizes(args: argparse.Namespace) -> None:
         print("selected", scores["selected"])
 
 
+def run_release_build(args: argparse.Namespace) -> None:
+    manifest = build_release(args.repository, args.lab, args.out)
+    splits = {
+        split: evidence(
+            args.repository,
+            read_json(args.potion_scores / f"{split}.json"),
+            read_json(args.lab / "scores" / f"{split}.json"),
+        )
+        for split in ("validation", "test")
+    }
+    write_json(args.out / "evaluation.json", splits)
+    print(manifest["name"], manifest["breakdown"]["total"], "bytes")
+    for split, result in splits.items():
+        print(split, "missed against Potion:", result["against_potion"]["shortfalls"])
+
+
+def run_release_check(args: argparse.Namespace) -> None:
+    print(f"largest fixture difference {check_release(args.folder):.3g}")
+
+
 def run_retrain_sweep(args: argparse.Namespace) -> None:
     selection = retrain_sweep(args.reference, args.vocab_lab, args.dataset, args.out)
     print("selected", json.dumps(selection["recipe"], sort_keys=True))
@@ -424,6 +445,21 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--split", choices=("validation", "test"), required=True)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_score_vocab_sizes)
+
+    command = commands.add_parser(
+        "release-build", help="build a release folder and its evidence from a Lab"
+    )
+    command.add_argument("--repository", required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--potion-scores", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_release_build)
+
+    command = commands.add_parser(
+        "release-check", help="check a release folder against its checksums"
+    )
+    command.add_argument("--folder", type=Path, required=True)
+    command.set_defaults(run=run_release_check)
 
     command = commands.add_parser(
         "retrain-sweep", help="train the #117 recipe grid on validation and export"

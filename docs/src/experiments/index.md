@@ -24,3 +24,7 @@ Reports are listed oldest first.
 - [Find compact embedding dimensions that retain useful search quality](2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md),
   2026-12-12. 8,000 × 64 is the 500K shape and 16,000 × 64 the 1M shape. 16,000 × 32
   fails validation, and 8,000 × 128 retrieves best but misses two board limits.
+- [Measure and publish the first ESP-focused Potion derivative](2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md),
+  2026-12-12. µSEM-500K-en and µSEM-1M-en are published as `v1`. The 500K
+  misses the relative routing floor on test and answers the `off-topic` board
+  case, the 1M misses no limit, and both fit the board limits.

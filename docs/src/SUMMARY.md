@@ -14,6 +14,8 @@
 # Models
 
 - [Release models](models.md)
+- [Model names](naming.md)
+- [Release a model](releasing.md)
 
 # Experiments
 
@@ -24,3 +26,4 @@
   - [Shrink the embedded vocabulary without losing token-to-row alignment](experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md)
   - [Test whether retraining makes a 4,000 entry vocabulary usable](experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md)
   - [Find compact embedding dimensions that retain useful search quality](experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md)
+  - [Measure and publish the first ESP-focused Potion derivative](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md)
