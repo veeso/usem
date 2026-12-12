@@ -2,9 +2,12 @@
 
 ![µSEM logotype](logotype-200.png)
 
-µSEM is a family of static embedding models for microcontrollers. A firmware
-author reserves a known amount of flash for language support and still matches
-a paraphrased command or finds the right passage in a manual.
+µSEM (pronounced microsem) is a family of static embedding models for
+microcontrollers. A firmware author reserves a known amount of flash for
+language support and still matches a paraphrased command or finds the right
+passage in a manual.
+
+If you're new to embeddings, start with [From text to µSEM](getting-started.md).
 
 The family targets µSEM-250K, µSEM-500K and µSEM-1M. The goal is for each
 packed model to stay under 1 MB and keep more than 95% of the pinned

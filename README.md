@@ -2,10 +2,10 @@
 
 ![logo](./docs/src/logotype-200.png)
 
-µSEM is a family of static embedding models for microcontrollers. This
-repository collects the models by parameter count and language. Each model
-lives on Hugging Face and appears here as a Git submodule pinned to a
-specific revision.
+µSEM (pronounced microsem) is a family of static embedding models for
+microcontrollers. This repository collects the models by parameter count and
+language. Each model lives on Hugging Face and appears here as a Git submodule
+pinned to a specific revision.
 
 The [family specification](docs/src/specification.md) describes the 250K, 500K
 and 1M targets. The documentation, the release models and the experiment
