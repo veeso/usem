@@ -60,7 +60,7 @@ The maintainer decided on 2026-12-12:
 | Teacher      | [`BAAI/bge-base-en-v1.5`][teacher] at `a5beb1e3e68b9ab74eb54cfd186867f64f240e1a`                                                                                       |
 | Split        | [`veeso/usem-lab-en-splits`][split] at `fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd`. Training reads `train` only. General English (SQuAD) is reported only               |
 | Packer       | `esp-agent-pack` of esp-agent at `8751e222e8eded566dcaddad3de1f202eeb8cd72`                                                                                            |
-| Output       | [`veeso/usem-lab-embedded-en-shapes`][lab] at `19451c248ed74978849663fb57ddebd38309e7f7`, `manifest.json` lists the SHA-256 of every file                              |
+| Output       | [`veeso/usem-lab-embedded-en-shapes`][lab] at `081bc1e2d3df404dd15a0fa9d7dee2db6dc0afaf`, `manifest.json` lists the SHA-256 of every file                              |
 
 ### Shapes, starts and scaling
 
@@ -493,9 +493,7 @@ and one seed cannot say more.
 30 wrong actions untrained. The PCA start is the better 16,000 × 32 start, and it
 is still not usable.
 
-**Release ceiling.** The model card of the Lab model was published before this
-decision, so its "above" marks for 16,000 × 64 and 8,000 × 128 refer to the first
-1,000,000 byte goal. The ceiling is 1,000,000 bytes for 500K and 1,500,000 bytes
+**Release ceiling.** The ceiling is 1,000,000 bytes for 500K and 1,500,000 bytes
 for 1M (maintainer, 2026-12-12). All four representatives are within the ceiling
 of their budget. Before this decision, `v16k-d64-copied-start` (1,336,616 bytes)
 and `v8k-d128-widened-trained` (1,178,244 bytes) were above 1,000,000 bytes.
@@ -532,7 +530,7 @@ widths.
 [i89]: https://github.com/veeso/esp-agent/issues/89
 [i111]: https://github.com/veeso/esp-agent/issues/111
 [i117]: https://github.com/veeso/esp-agent/issues/117
-[lab]: https://huggingface.co/veeso/usem-lab-embedded-en-shapes/tree/19451c248ed74978849663fb57ddebd38309e7f7
+[lab]: https://huggingface.co/veeso/usem-lab-embedded-en-shapes/tree/081bc1e2d3df404dd15a0fa9d7dee2db6dc0afaf
 [lab86]: https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size/tree/b9d9351b6186e4a582987ccdb2e5b6f9d83c2967
 [ref]: https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/tree/24153ed1a280396342271b3163d1174b1764e4cb
 [split]: https://huggingface.co/datasets/veeso/usem-lab-en-splits/tree/fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd

@@ -49,8 +49,8 @@ how much flash the table takes. Potion 2M needs 7.64 MiB with its vocabulary,
 and I'd like to use some of that space for firmware, manuals and indexes.
 
 That's what µSEM is for. We're aiming for models with about 250,000, 500,000
-and 1 million weights. The goal is to pack each model into under 1 MB,
-including the tokenizer, and keep more than 95% of Potion's score on both
+and 1 million weights. The goal is to pack each model into under 1 MB
+(1.5 MB for µSEM-1M), including the tokenizer, and keep more than 95% of Potion's score on both
 command matching and manual search. Those are targets. The
 [family specification](specification.md) gives the full release criteria.
 

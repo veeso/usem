@@ -4,7 +4,7 @@
 models for microcontrollers. A firmware author should be able to reserve a
 known amount of flash for language support and still match a paraphrased
 command or find the right passage in a manual. The goal is a packed model
-under **1 MB** that retains **more than 95%** of the pinned English
+under **1 MB** (**1.5 MB** for µSEM-1M) that retains **more than 95%** of the pinned English
 `potion-base-2M` score on both command routing and manual retrieval.
 Milestone 0.8 should measure how much flash each edition saves and identify
 the requests that only the larger model handles.
