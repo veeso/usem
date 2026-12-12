@@ -46,3 +46,31 @@ REFERENCE_SHA256 = {
 # `feat(model)!: load and pool f16 and int8 embedding tables`.
 PACKER_REPO = "veeso/esp-agent"
 PACKER_REVISION = "8751e222e8eded566dcaddad3de1f202eeb8cd72"
+
+# The #86 vocabulary-size Lab model whose `v4k-f32` and `v8k-f32` rows #117 retrains.
+VOCAB_LAB_REPO = "veeso/usem-lab-embedded-en-vocab-size"
+VOCAB_LAB_REVISION = "b9d9351b6186e4a582987ccdb2e5b6f9d83c2967"
+VOCAB_LAB_SHA256 = {
+    "v4k-f32": {
+        "model.safetensors": (
+            "fc3cf82382cad3d8bd75bc15fa045ea075efa0f78407b459e37e111182da1c03"
+        ),
+        "tokenizer.json": (
+            "76a1146998de82415464e969397beac699a95f4fc3ed7dff449946fe6d2e4edb"
+        ),
+        "plan.json": (
+            "b98d620cdcddee592bd4c185e36bb6577b679fdfb548f3c0799d1a6cfc8334d6"
+        ),
+    },
+    "v8k-f32": {
+        "model.safetensors": (
+            "0a26b528da8db4a25663ec277e3d92795baa67d5d0d7b50b740a1a0042051048"
+        ),
+        "tokenizer.json": (
+            "8bfe89452fb3571bb8735c1ea2e211e947aa1908c6d28b348d881998a0da40f6"
+        ),
+        "plan.json": (
+            "300d61b219c10430f9a5f9600f9c570d007e64e7970413375126779eb75eddf7"
+        ),
+    },
+}

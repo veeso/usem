@@ -4,6 +4,7 @@ import argparse
 import json
 from dataclasses import asdict
 from pathlib import Path
+from typing import get_args
 
 import numpy as np
 
@@ -28,10 +29,22 @@ from usem_embedded.pins import (
     TEACHER_REPO,
     TEACHER_REVISION,
 )
+from usem_embedded.retrain import (
+    decide,
+    score_retrain,
+    write_retrain_manifest,
+)
+from usem_embedded.retrain import sweep as retrain_sweep
 from usem_embedded.sizes import build_sizes, score_sizes, write_manifest
 from usem_embedded.sources import SOURCES, fetch, write_lock
 from usem_embedded.split import build_dataset, domain_texts, report_texts
-from usem_embedded.train import Recipe, fine_tune, training_pairs
+from usem_embedded.train import (
+    NegativeMode,
+    Recipe,
+    fine_tune,
+    training_data,
+    training_pairs,
+)
 from usem_embedded.vocab import build_vocab, read_plan, write_plan, write_tokenizer
 
 
@@ -71,9 +84,9 @@ def run_rows(args: argparse.Namespace) -> None:
 
 
 def run_train(args: argparse.Namespace) -> None:
-    recipe = Recipe(lr=args.lr, epochs=args.epochs)
-    pairs = training_pairs(args.dataset)
-    rows = fine_tune(args.tokenizer, np.load(args.rows), pairs, recipe, args.out)
+    recipe = Recipe(lr=args.lr, epochs=args.epochs, negatives=args.negatives)
+    data = training_data(args.dataset, recipe)
+    rows = fine_tune(args.tokenizer, np.load(args.rows), data, recipe, args.out)
     args.out.mkdir(parents=True, exist_ok=True)
     np.save(args.out / "rows.npy", rows)
 
@@ -215,6 +228,40 @@ def run_score_vocab_sizes(args: argparse.Namespace) -> None:
         print("selected", scores["selected"])
 
 
+def run_retrain_sweep(args: argparse.Namespace) -> None:
+    selection = retrain_sweep(args.reference, args.vocab_lab, args.dataset, args.out)
+    print("selected", json.dumps(selection["recipe"], sort_keys=True))
+
+
+def run_retrain_manifest(args: argparse.Namespace) -> None:
+    manifest = write_retrain_manifest(args.lab)
+    for name, variant in manifest["variants"].items():
+        print(name, variant["breakdown"])
+
+
+def run_score_retrain(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    scores = score_retrain(args.reference, args.lab, args.dataset, args.split)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, scores)
+    for name, result in scores["results"].items():
+        keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+        against = result.get("against_reference", {})
+        print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
+    if "validation_verdict" in scores:
+        print("validation_verdict", scores["validation_verdict"])
+
+
+def run_retrain_decide(args: argparse.Namespace) -> None:
+    decision = decide(
+        json.loads(args.validation.read_text(encoding="utf-8")),
+        json.loads(args.test.read_text(encoding="utf-8")),
+    )
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, decision)
+    print(json.dumps(decision, indent=1, sort_keys=True))
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="usem-embedded")
     commands = root.add_subparsers(required=True)
@@ -250,6 +297,7 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--rows", type=Path, required=True)
     command.add_argument("--lr", type=float, required=True)
     command.add_argument("--epochs", type=int, required=True)
+    command.add_argument("--negatives", choices=get_args(NegativeMode), default="none")
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_train)
 
@@ -311,6 +359,39 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--split", choices=("validation", "test"), required=True)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_score_vocab_sizes)
+
+    command = commands.add_parser(
+        "retrain-sweep", help="train the #117 recipe grid on validation and export"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--vocab-lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_retrain_sweep)
+
+    command = commands.add_parser(
+        "retrain-manifest", help="check the packed images and write the manifest"
+    )
+    command.add_argument("--lab", type=Path, required=True)
+    command.set_defaults(run=run_retrain_manifest)
+
+    command = commands.add_parser(
+        "score-retrain", help="score the retrained shapes against the reference"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--split", choices=("validation", "test"), required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_score_retrain)
+
+    command = commands.add_parser(
+        "retrain-decide", help="apply the stop rule to the validation and test scores"
+    )
+    command.add_argument("--validation", type=Path, required=True)
+    command.add_argument("--test", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_retrain_decide)
 
     return root
 

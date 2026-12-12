@@ -9,7 +9,7 @@ passage in a manual.
 
 If you're new to embeddings, start with [From text to µSEM](getting-started.md).
 
-The family targets µSEM-250K, µSEM-500K and µSEM-1M. The goal is for each
+The family targets µSEM-500K and µSEM-1M. The goal is for each
 packed model to stay under 1 MB and keep more than 95% of the pinned
 `potion-base-2M` score on both command routing and manual retrieval. esp-agent
 runs them.
@@ -44,5 +44,6 @@ one comes from an [experiment report](experiments/index.md).
 | [usem-lab-potion-2m-embedded-en](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en)             |            1,024,000 | English  | [`24153ed`](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/commit/24153ed1a280396342271b3163d1174b1764e4cb)       | MIT              |
 | [usem-lab-embedded-en-precision-width](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width) | 256,000 to 1,024,000 | English  | [`5fc3458`](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width/commit/5fc34580094be7c7b2da6e43f489a884649d4e46) | MIT              |
 | [usem-lab-embedded-en-vocab-size](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size)           | 256,000 to 1,024,000 | English  | [`b9d9351`](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size/commit/b9d9351b6186e4a582987ccdb2e5b6f9d83c2967)      | MIT              |
+| [usem-lab-embedded-en-4k-retrain](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain)           |   256,000 to 512,000 | English  | [`713eb55`](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain/commit/713eb55dc673f71886d91442bda8835435b45608)      | MIT              |
 
 <!-- markdownlint-enable MD013 -->
