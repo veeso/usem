@@ -26,7 +26,8 @@ planned and dropped by the maintainer on 2026-12-12. Its 4,000 × 64 shape fails
 the limits even after retraining ([#117 report][r117]), and the 16 dimension
 projection of the [#84 report][r84] failed untrained. 16,000 × 16 and
 8,000 × 32 were not trained.
-The name rounds the number of learned weights in the embedding table.
+The name rounds the number of learned weights in the embedding table, as
+[Model names](naming.md) explains.
 Multiply the vocabulary size by the vector width to get that count.
 The model card gives the exact shape, precision and packed size. English
 is the default edition of each member.
@@ -190,6 +191,14 @@ learned weights. Retain the recipe that earns its place on validation data.
 **R-08 [#89][i89]** — Compare the qualifying English candidates on the board,
 publish the first measured release on Hugging Face and establish the release
 procedure for subsequent editions.
+Done on 2026-12-12: µSEM-500K-en (`usem-500k-en`, `v1`, revision `9104adb`)
+and µSEM-1M-en (`usem-1m-en`, `v1`, revision `64a9834`) are published. The 500K
+misses the relative routing floor on test (94.5% of Potion's routing) and
+answers the `off-topic` board case that Potion refuses. The 1M misses no limit
+against Potion on test. Neither misses a board limit. The
+[report](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md)
+has the evidence, and the [procedure](releasing.md) is the one later editions
+follow.
 
 **R-08 [#92][i92]** — After the first English release, compare dedicated
 English and Italian candidates with a shared bilingual model at matched size.
@@ -211,10 +220,11 @@ generation experiments. The family release can proceed independently of them.
 
 ## From a local experiment to a supported model
 
-1. Keep each model in its own Hugging Face Git submodule at the root of this
-   workspace, which lives at `../usem/` relative to the esp-agent repository.
-   For example, `../usem/usem-500k-en/` and
-   `../usem/usem-500k-it/` each track their own Hugging Face model
+1. Keep each model in its own Hugging Face Git submodule under `models/` or
+   `experiments/` of this workspace, which lives at `../usem/` relative to the
+   esp-agent repository.
+   For example, `../usem/models/usem-500k-en/` and
+   `../usem/models/usem-500k-it/` each track their own Hugging Face model
    repository. Keep the aligned tokenizer and weights, training or conversion
    recipe, provenance and model card with the model.
 2. Run every candidate through esp-agent on a **local-only `bench` branch**.

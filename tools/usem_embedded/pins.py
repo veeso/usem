@@ -85,3 +85,49 @@ VOCAB_LAB_SHA256 = {
         ),
     },
 }
+
+# The #87 compact-shapes Lab model whose folders become the first two releases.
+SHAPES_LAB_REPO = "veeso/usem-lab-embedded-en-shapes"
+SHAPES_LAB_REVISION = "081bc1e2d3df404dd15a0fa9d7dee2db6dc0afaf"
+SHAPES_LAB_SHA256 = {
+    "v8k-d64-copied-start-int8-row": {
+        "config.json": (
+            "daca3be0a92d3209b1b4015016466c2fda6a059ec55cca85b0ccdeb9db7b5421"
+        ),
+        "model.safetensors": (
+            "79e843496690c9266f675bdf59809e07b0615fb1fed72c4170a781f52c498312"
+        ),
+        "packed.bin": (
+            "e1ea62e0bae967ba86e25031c383b42a383c3ddc4c320c9a7cd855af1fc7c62e"
+        ),
+        "recipe.json": (
+            "6973e712b8c53f916e0174e886dca09fa771e877c5932704a04ea6f72b09098d"
+        ),
+        "reference.json": (
+            "d5780f991f3e88955e24235d9cf127b1c8ded258dfbc7b2a836673a9d153fa31"
+        ),
+        "tokenizer.json": (
+            "8bfe89452fb3571bb8735c1ea2e211e947aa1908c6d28b348d881998a0da40f6"
+        ),
+    },
+    "v16k-d64-copied-start-int8-row": {
+        "config.json": (
+            "daca3be0a92d3209b1b4015016466c2fda6a059ec55cca85b0ccdeb9db7b5421"
+        ),
+        "model.safetensors": (
+            "dc4dfcabc402d0170af9f3bee66481e0c39543f922626e96be6f90d57b4bb767"
+        ),
+        "packed.bin": (
+            "33f678c82570b6190fb98ad9bdd468c56e14963ae6cc5fd3c99027c000d946bb"
+        ),
+        "recipe.json": (
+            "da1a1a15ced591d8b5536845bf3bc15135b3e651647c0fc3eb00c5ecefcebe18"
+        ),
+        "reference.json": (
+            "cdb642373f855fdcb0c97c7717a14dbf49a4a19fabcacabce1388dcb1c6e89fe"
+        ),
+        "tokenizer.json": (
+            "6c89a74edc7fa1777ca0f839a9531c6442e1c3a5ebe8080b27b9d49d21f31416"
+        ),
+    },
+}

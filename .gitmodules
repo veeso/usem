@@ -16,3 +16,9 @@
 [submodule "experiments/usem-lab-embedded-en-shapes"]
 	path = experiments/usem-lab-embedded-en-shapes
 	url = https://huggingface.co/veeso/usem-lab-embedded-en-shapes
+[submodule "models/usem-500k-en"]
+	path = models/usem-500k-en
+	url = https://huggingface.co/veeso/usem-500k-en
+[submodule "models/usem-1m-en"]
+	path = models/usem-1m-en
+	url = https://huggingface.co/veeso/usem-1m-en

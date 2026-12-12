@@ -38,7 +38,7 @@ to the evidence.
 Keep production and research models apart:
 
 - **`models/`** holds the µSEM releases, such as `models/usem-500k-en`.
-  Their Hugging Face repositories are named `usem-<size>-<language>`.
+  Their names follow [Model names](#model-names).
 - **`experiments/`** holds the µSEM Lab family: artifacts made to answer a
   research question, such as converted, quantized or candidate tables.
   Name their Hugging Face repositories and folders `usem-lab-<subject>`, for
@@ -49,14 +49,48 @@ The [README model registry](README.md#hugging-face-model-registry) keeps the
 two apart too: **Release models** lists only `models/` entries, and
 **Experimental models** lists only `experiments/` entries.
 
+### Model names
+
+A release has an official name and a repository name. Use the official name
+in prose, titles and tables, and the repository name only in paths, URLs and
+code.
+
+| Where                                                     | Form                     | Example        |
+| --------------------------------------------------------- | ------------------------ | -------------- |
+| Documents, titles and tables                              | `µSEM-<SIZE>-<language>` | `µSEM-500K-en` |
+| Hugging Face, `models/` folders, catalog entries and code | `usem-<size>-<language>` | `usem-500k-en` |
+
+- **Size:** `500k` or `1m`, the rounded number of weights and never bytes.
+- **Language:** `en`, `it`, `fr`, `de`, `zh`, `es` or `multilingual`. Write
+  English out as `en`.
+- **Version:** a Hugging Face tag, `v1`, `v2`. Publish a new tag when the
+  vectors or the tokenizer change. Firmware pins the commit.
+
+The full rules are in [docs/src/naming.md](docs/src/naming.md).
+
 ### Model README logo
 
 The README of every model in `models/` MUST show the µSEM logo. Load the image
-from `https://usem.veeso.dev/logo-200.png`, for example with
+from `https://usem.veeso.dev/logotype-200.png`, for example with
 `![µSEM logo](https://usem.veeso.dev/logotype-200.png)`. Do not copy the image into
 the model repository. The website serves the image from
-`docs/src/logo-200.png`; do not replace the URL with a local or third-party
+`docs/src/logotype-200.png`; do not replace the URL with a local or third-party
 copy.
+
+### Model README content
+
+The README of every model in `models/` follows two rules:
+
+- **Absolute benchmarks.** Show only the model's own scores and measurements,
+  for example its test and validation scores and its board measurements. Never
+  compare it against C3, Potion or any other model in the README, with columns,
+  deltas, intervals or percentages of another model's score. Comparisons belong
+  in `evaluation.json` and in the experiment reports.
+- **Independent of esp-agent.** A µSEM model works without esp-agent, and
+  esp-agent only suggests and uses µSEM models. Usage starts with the download
+  and Python, then the standard files for any other runtime. esp-agent appears
+  once, as one loader of `packed.bin` on a microcontroller, never as a
+  requirement.
 
 ## Add or update a model
 
@@ -105,6 +139,12 @@ the facts listed on that page. Any change to a release, such as a new revision,
 a pin change, a rename, a removal or new measurements, updates that section in
 the same pull request.
 
+The procedure is in [docs/src/releasing.md](docs/src/releasing.md). Every
+release README has these sections, in this order: Purpose, At a glance,
+Metrics, Known limits, Usage, How it was made, Files, Versions and License. Its
+front matter and logo come first, and the two rules of
+[Model README content](#model-readme-content) apply to it.
+
 ## Run and hand off an experiment
 
 - Pin the upstream model and tokenizer, data revision and splits, training
@@ -114,9 +154,11 @@ the same pull request.
   `../esp-agent`. Use the repository's `just` recipes. Report held-out
   quality, packed model bytes, firmware bytes, peak RAM and board timings
   against the pinned Potion control. Mark measurements still outstanding.
-- Publish a passing edition on Hugging Face, verify its pinned download,
-  then add the accepted revision to esp-agent's catalog and benchmarks.
-  Keep model binaries in the model repository throughout.
+- Build a passing edition with `just usem_embedded release-build`, publish it on
+  Hugging Face, verify its pinned download with `shasum` and
+  `just usem_embedded release-check`, then add the accepted revision to
+  esp-agent's catalog and benchmarks. Keep model binaries in the model
+  repository throughout.
 - Before closing an experiment, link its report and measurements in the
   research issue and the family tracker. Give the receiving issue the input
   revision and the question it can now answer.

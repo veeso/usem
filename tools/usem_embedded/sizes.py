@@ -45,7 +45,7 @@ from usem_embedded.pins import (
     SPLIT_REPO,
     SPLIT_REVISION,
 )
-from usem_embedded.quantize import Encoding, decode, encode
+from usem_embedded.quantize import Encoded, Encoding, decode, encode
 from usem_embedded.split import domain_texts, report_texts
 from usem_embedded.vocab import (
     SPECIALS,
@@ -239,6 +239,30 @@ def build_sizes(
     return summary
 
 
+def check_image(folder: Path) -> tuple[Encoded, bytes]:
+    """Checks `packed.bin` against the rest of a model folder.
+
+    An image must have the folder's vocabulary size, width and unknown id, and decode
+    to exactly the rows that were scored. A scale rounded differently by the packer
+    would otherwise score one table and ship another. Returns the stored table and
+    the image bytes.
+    """
+    model = load_model(folder)
+    path = folder / "packed.bin"
+    image = path.read_bytes()
+    try:
+        header, stored = read_v2(image)
+    except ValueError as error:
+        raise ModelError(f"{path} is not a version 2 image: {error}") from error
+    rows, width = model.table.shape
+    shape = (header["vocab_size"], header["dim"], header["unk_id"])
+    if shape != (rows, width, model.unk_id):
+        raise ModelError(f"{path} does not have the vocabulary and width of {folder}")
+    if not np.array_equal(decode(stored), model.table):
+        raise ModelError(f"{path} does not decode to the rows scored in {folder}")
+    return stored, image
+
+
 def write_manifest(lab: Path) -> dict:
     """Checks every `packed.bin` against its folder and writes `manifest.json`.
 
@@ -249,23 +273,11 @@ def write_manifest(lab: Path) -> dict:
     variants = {}
     folders = sorted(p for p in lab.iterdir() if (p / "model.safetensors").exists())
     for folder in folders:
-        model = load_model(folder)
-        path = folder / "packed.bin"
-        image = path.read_bytes()
-        try:
-            header, stored = read_v2(image)
-        except ValueError as error:
-            raise ModelError(f"{path} is not a version 2 image: {error}") from error
-        rows, width = model.table.shape
-        shape = (header["vocab_size"], header["dim"], header["unk_id"])
-        if shape != (rows, width, model.unk_id):
-            raise ModelError(
-                f"{path} does not have the vocabulary and width of {folder}"
-            )
+        stored, image = check_image(folder)
         if not folder.name.endswith(f"-{stored.encoding}"):
-            raise ModelError(f"{path} holds {stored.encoding}, not {folder.name}")
-        if not np.array_equal(decode(stored), model.table):
-            raise ModelError(f"{path} does not decode to the rows scored in {folder}")
+            raise ModelError(
+                f"{folder / 'packed.bin'} holds {stored.encoding}, not {folder.name}"
+            )
         variants[folder.name] = {
             "encoding": stored.encoding,
             "breakdown": breakdown(image),

@@ -100,8 +100,8 @@ correct command matches and wrong actions, and check how often the right
 manual passage appears in the first three results. Then we measure the
 packed model, the full firmware image, RAM use and response times on the
 ESP32-S3. You'll find the numbers and the steps to reproduce them in the
-[experiment reports](experiments/index.md). Models that qualify for release
-will appear on the [release models page](models.md).
+[experiment reports](experiments/index.md). The first two releases,
+µSEM-500K-en and µSEM-1M-en, are on the [release models page](models.md).
 
 Want to see what we actually run? [How we build and test µSEM
 models](experiment-tooling.md) walks through the Python tool and a small
