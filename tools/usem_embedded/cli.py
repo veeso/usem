@@ -3,6 +3,7 @@
 import argparse
 import json
 from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import get_args
 
@@ -30,11 +31,23 @@ from usem_embedded.pins import (
     TEACHER_REVISION,
 )
 from usem_embedded.retrain import (
+    check_inputs,
     decide,
+    git_head,
     score_retrain,
     write_retrain_manifest,
 )
 from usem_embedded.retrain import sweep as retrain_sweep
+from usem_embedded.shapes import (
+    BUDGET_RULE,
+    REPRESENTATIVE_RULE,
+    build_candidates,
+    confirm,
+    judge_board,
+    representatives,
+    score_shapes,
+    select_shapes,
+)
 from usem_embedded.sizes import build_sizes, score_sizes, write_manifest
 from usem_embedded.sources import SOURCES, fetch, write_lock
 from usem_embedded.split import build_dataset, domain_texts, report_texts
@@ -262,6 +275,58 @@ def run_retrain_decide(args: argparse.Namespace) -> None:
     print(json.dumps(decision, indent=1, sort_keys=True))
 
 
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def write_result(path: Path, result: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json(path, result)
+    print(json.dumps(result, indent=1, sort_keys=True))
+
+
+def run_shapes_build(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    check_inputs(args.vocab_lab)
+    args.out.mkdir(parents=True, exist_ok=True)
+    build_candidates(args.vocab_lab, args.dataset, args.out)
+
+
+def run_shapes_score(args: argparse.Namespace) -> None:
+    check_reference(args.reference)
+    scores = score_shapes(args.reference, args.lab, args.dataset, args.split)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_json(args.out, scores)
+    keys = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
+    for name, result in scores["results"].items():
+        against = result.get("against_reference", {})
+        print(name, {k: result[k] for k in keys}, against.get("shortfalls"))
+
+
+def run_shapes_representatives(args: argparse.Namespace) -> None:
+    write_result(args.out, representatives(read_json(args.validation)))
+
+
+def run_shapes_select(args: argparse.Namespace) -> None:
+    runs = read_json(args.board)["runs"]
+    sizes = {
+        name: variant["breakdown"]["total"]
+        for name, variant in read_json(args.manifest)["variants"].items()
+    }
+    selection = select_shapes(read_json(args.validation), runs, sizes)
+    selection |= {
+        "time": datetime.now(UTC).isoformat(timespec="seconds"),
+        "git_head": git_head(),
+        "rules": {"representative": REPRESENTATIVE_RULE, "budget": BUDGET_RULE},
+        "board": judge_board(runs),
+    }
+    write_result(args.out, selection)
+
+
+def run_shapes_confirm(args: argparse.Namespace) -> None:
+    write_result(args.out, confirm(read_json(args.selection), read_json(args.test)))
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="usem-embedded")
     commands = root.add_subparsers(required=True)
@@ -392,6 +457,49 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--test", type=Path, required=True)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_retrain_decide)
+
+    command = commands.add_parser(
+        "shapes-build", help="train and export the candidates of the family shapes"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--vocab-lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_shapes_build)
+
+    command = commands.add_parser(
+        "shapes-score", help="score the candidates against the reference"
+    )
+    command.add_argument("--reference", type=Path, required=True)
+    command.add_argument("--lab", type=Path, required=True)
+    command.add_argument("--dataset", type=Path, required=True)
+    command.add_argument("--split", choices=("validation", "test"), required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_shapes_score)
+
+    command = commands.add_parser(
+        "shapes-representatives", help="pick one candidate per shape on validation"
+    )
+    command.add_argument("--validation", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_shapes_representatives)
+
+    command = commands.add_parser(
+        "shapes-select", help="choose a shape for each budget from the board runs"
+    )
+    command.add_argument("--validation", type=Path, required=True)
+    command.add_argument("--manifest", type=Path, required=True)
+    command.add_argument("--board", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_shapes_select)
+
+    command = commands.add_parser(
+        "shapes-confirm", help="add the test shortfalls to the selection"
+    )
+    command.add_argument("--selection", type=Path, required=True)
+    command.add_argument("--test", type=Path, required=True)
+    command.add_argument("--out", type=Path, required=True)
+    command.set_defaults(run=run_shapes_confirm)
 
     return root
 

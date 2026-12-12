@@ -21,3 +21,6 @@ Reports are listed oldest first.
 - [Test whether retraining makes a 4,000 entry vocabulary usable](2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md),
   2026-12-12. Retrained 4,000 × 128 still makes 19 wrong actions on validation
   against 10 for the reference, so the 4,000 entry vocabulary is dropped.
+- [Find compact embedding dimensions that retain useful search quality](2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md),
+  2026-12-12. 8,000 × 64 is the 500K shape and 16,000 × 64 the 1M shape. 16,000 × 32
+  fails validation, and 8,000 × 128 retrieves best but misses two board limits.

@@ -5,7 +5,7 @@ from dataclasses import asdict
 import numpy as np
 import pytest
 
-from conftest import write_dataset
+from conftest import fake_teacher, plan_of, write_dataset
 from usem_embedded import retrain
 from usem_embedded.embed import ModelError, load_model, sha256_file
 from usem_embedded.evaluate import Cases, objective
@@ -22,26 +22,7 @@ from usem_embedded.retrain import (
     widen_rows,
 )
 from usem_embedded.train import Recipe
-from usem_embedded.vocab import SPECIALS, VocabPlan
-
-
-def fake_teacher(tokens):
-    """A deterministic 16-wide vector per token, so PCA has something to reduce."""
-    rng = np.random.default_rng(0)
-    basis = rng.normal(size=(16,))
-    return np.stack(
-        [basis * (i + 1) + rng.normal(size=16) for i, _ in enumerate(tokens)]
-    )
-
-
-def plan_of(tokens):
-    return VocabPlan(
-        tokens=tuple(tokens),
-        source_ids=(None,) * len(tokens),
-        ranks=tuple(range(len(tokens))),
-        stats={},
-    )
-
+from usem_embedded.vocab import SPECIALS
 
 TOKENS = [*SPECIALS, "pump", "motor", "valve", "lamp", "dim", "##s", "reset", "log"]
 

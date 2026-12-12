@@ -13,3 +13,6 @@
 [submodule "experiments/usem-lab-embedded-en-4k-retrain"]
 	path = experiments/usem-lab-embedded-en-4k-retrain
 	url = https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain
+[submodule "experiments/usem-lab-embedded-en-shapes"]
+	path = experiments/usem-lab-embedded-en-shapes
+	url = https://huggingface.co/veeso/usem-lab-embedded-en-shapes
