@@ -80,17 +80,17 @@ check against Rust. [Sentence Transformers][sentence-transformers]
 ## Can I try shrinking a model without training it again?
 
 Yes. Let's start where the first English experiment left off. This uses
-the pinned Lab model and dataset from the repository. You'll need
+the pinned Lab model and the release dataset from the repository. You'll need
 Git LFS for their data and model files.
 
 ```sh
 just fetch_model experiments/usem-lab-potion-2m-embedded-en
-just fetch_model experiments/usem-lab-en-splits
+just fetch_model datasets/usem-corpus-en
 git -C experiments/usem-lab-potion-2m-embedded-en lfs pull
-git -C experiments/usem-lab-en-splits lfs pull
+git -C datasets/usem-corpus-en lfs pull
 
 work_dir=$(mktemp -d)
-dataset=experiments/usem-lab-en-splits
+dataset=datasets/usem-corpus-en
 reference=experiments/usem-lab-potion-2m-embedded-en/c3-embedded-adapted
 
 just usem_embedded compact --reference "$reference" --out "$work_dir/lab"

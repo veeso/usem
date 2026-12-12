@@ -27,7 +27,7 @@ the limits even after retraining ([#117 report][r117]), and the 16 dimension
 projection of the [#84 report][r84] failed untrained. 16,000 × 16 and
 8,000 × 32 were not trained.
 The name rounds the number of learned weights in the embedding table, as
-[Model names](naming.md) explains.
+[Model and dataset names](naming.md) explains.
 Multiply the vocabulary size by the vector width to get that count.
 The model card gives the exact shape, precision and packed size. English
 is the default edition of each member.

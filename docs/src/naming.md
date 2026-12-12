@@ -1,6 +1,6 @@
-# Model names
+# Model and dataset names
 
-Every µSEM release has two spellings of one name. Use the official name for
+Every µSEM model release has two spellings of one name. Use the official name for
 people and the repository name for machines.
 
 | Where                                                     | Form                     | Example        |
@@ -35,7 +35,7 @@ The names that exist or are planned are:
 Only the models on the [release page](models.md) exist. The others are names
 reserved for later work.
 
-## What is not in the name
+## What is not in a model name
 
 The shape, the precision and the version are not in the name. The model README
 states them.
@@ -46,6 +46,27 @@ A version is a Hugging Face tag: `v1`, `v2`. Publish a new tag whenever the
 vectors or the tokenizer change, because stored indexes and prototypes must be
 rebuilt. A README fix needs no tag. Firmware pins the commit, not the tag.
 
-## Research models
+## Datasets
 
-Research models are named `usem-lab-<subject>`. They are never a release.
+A release dataset also has two spellings of one name:
+
+| Where                                   | Form                     | Example          |
+| --------------------------------------- | ------------------------ | ---------------- |
+| Documents, titles and tables            | `µSEM-Corpus-<language>` | `µSEM-Corpus-en` |
+| Hugging Face, `datasets/` folders, code | `usem-corpus-<language>` | `usem-corpus-en` |
+
+- **One dataset per language.** It holds the commands, the negatives, the manual
+  passages and the queries that the models of that language use. The language
+  codes are those of the models, and `multilingual` is the dataset of the shared
+  model.
+- **No splits in the name.** `train`, `validation` and `test` are parts of one
+  dataset, described in its card. The size and the version are not in the name
+  either.
+- **Versions are tags.** Publish a new tag, `v1`, `v2`, whenever a record, a
+  label or a split changes, because scores on different versions cannot be
+  compared. A card fix needs no tag. Models pin the commit, not the tag.
+
+## Research artifacts
+
+Research models and datasets are named `usem-lab-<subject>`. They are never a
+release, and a released model never names a research dataset as its data.

@@ -35,19 +35,39 @@ to the evidence.
 
 ## Model folders
 
-Keep production and research models apart:
+Keep production and research artifacts apart:
 
 - **`models/`** holds the µSEM releases, such as `models/usem-500k-en`.
   Their names follow [Model names](#model-names).
+- **`datasets/`** holds the release datasets, such as `datasets/usem-corpus-en`.
+  Their names follow [Dataset names](#dataset-names).
 - **`experiments/`** holds the µSEM Lab family: artifacts made to answer a
   research question, such as converted, quantized or candidate tables.
   Name their Hugging Face repositories and folders `usem-lab-<subject>`, for
   example `experiments/usem-lab-potion-2m-precision`. A Lab model is never
-  a release. To ship a result, publish it as a new `models/` edition.
+  a release. To ship a result, publish it as a new `models/` edition. A Lab
+  dataset is never a release either.
 
-The [README model registry](README.md#hugging-face-model-registry) keeps the
-two apart too: **Release models** lists only `models/` entries, and
-**Experimental models** lists only `experiments/` entries.
+The [README model registry](README.md#hugging-face-model-registry) keeps them
+apart too: **Release models** lists only `models/` entries, **Release datasets**
+only `datasets/` entries, and **Experimental models** only `experiments/`
+entries.
+
+### Release models need a release dataset
+
+**A model MUST NOT be released unless its data is a release dataset.** The data
+that selected its vocabulary, trained its rows and produced its published scores
+must come from a public `usem-corpus-<language>` dataset, pinned at a tagged
+commit. Never publish a model whose README, `NOTICE` or `manifest.json` names a
+`usem-lab-*` dataset as its data.
+
+Experiments may use Lab datasets. When a Lab candidate is chosen for release,
+publish its dataset first. If the records and splits are identical, checked by
+the SHA-256 of every data file, the recorded scores stay valid. If any record or
+split differs, train and score the model again on the release dataset.
+
+The procedure is in
+[Release a dataset](docs/src/releasing.md#release-a-dataset).
 
 ### Model names
 
@@ -67,6 +87,14 @@ code.
   vectors or the tokenizer change. Firmware pins the commit.
 
 The full rules are in [docs/src/naming.md](docs/src/naming.md).
+
+### Dataset names
+
+Name a release dataset `usem-corpus-<language>` on Hugging Face and under
+`datasets/`, and `µSEM-Corpus-<language>` in prose, titles and tables. The
+language codes are those of the models. Never put `splits`, `train`, `test`, a
+size or a version in the name. A version is a Hugging Face tag: publish a new tag
+when a record or a split changes. Lab datasets are named `usem-lab-<subject>`.
 
 ### Model README logo
 
@@ -92,7 +120,10 @@ The README of every model in `models/` follows two rules:
   once, as one loader of `packed.bin` on a microcontroller, never as a
   requirement.
 
-## Add or update a model
+## Add or update a model or a dataset
+
+A release dataset follows the same steps, in the `datasets/` folder and the
+**Release datasets** tables, with its record count in place of the parameters.
 
 1. Use the actual Hugging Face repository URL and an immutable commit from
    that repository. Use a directory such as `models/usem-500k-en` for the
@@ -200,22 +231,22 @@ when one exists; do not bypass it with an ad hoc `uv`, `ruff`, `ty` or `pytest`
 command. If a recurring task has no recipe, add a focused one under `just/`.
 Run `just` to list every command.
 
-| Command                     | Purpose                                              |
-| --------------------------- | ---------------------------------------------------- |
-| `just setup`                | Install every dependency from the lockfile           |
-| `just fmt`                  | Format the files; Python goes through ruff           |
-| `just fmt_check`            | Check formatting without changing files              |
-| `just lint`                 | Lint the Python code with ruff                       |
-| `just lint_fix`             | Apply the safe lint fixes                            |
-| `just typecheck`            | Type check the Python code with ty                   |
-| `just test`                 | Run the tests; extra arguments go to pytest          |
-| `just check`                | Run format check, lint, type check and tests         |
-| `just scan_secrets`         | Scan for secrets with TruffleHog                     |
-| `just audit_workflows`      | Audit the GitHub Actions workflows with zizmor       |
-| `just book`                 | Build the website into `docs/book`                   |
-| `just book_serve`           | Serve the website locally and rebuild on changes     |
-| `just fetch_model <dir>`    | Check out one model submodule at its pinned revision |
-| `just usem_embedded <args>` | Run the embedded experiment tooling                  |
+| Command                     | Purpose                                             |
+| --------------------------- | --------------------------------------------------- |
+| `just setup`                | Install every dependency from the lockfile          |
+| `just fmt`                  | Format the files; Python goes through ruff          |
+| `just fmt_check`            | Check formatting without changing files             |
+| `just lint`                 | Lint the Python code with ruff                      |
+| `just lint_fix`             | Apply the safe lint fixes                           |
+| `just typecheck`            | Type check the Python code with ty                  |
+| `just test`                 | Run the tests; extra arguments go to pytest         |
+| `just check`                | Run format check, lint, type check and tests        |
+| `just scan_secrets`         | Scan for secrets with TruffleHog                    |
+| `just audit_workflows`      | Audit the GitHub Actions workflows with zizmor      |
+| `just book`                 | Build the website into `docs/book`                  |
+| `just book_serve`           | Serve the website locally and rebuild on changes    |
+| `just fetch_model <dir>`    | Check out one model or dataset submodule at its pin |
+| `just usem_embedded <args>` | Run the embedded experiment tooling                 |
 
 - Run `just check` before committing. CI runs the same four gates, plus a
   secret scan and a workflow audit.

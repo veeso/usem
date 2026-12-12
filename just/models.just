@@ -1,4 +1,4 @@
-# Check out one model submodule at its recorded revision, e.g. experiments/usem-lab-en-splits.
+# Check out one model or dataset submodule at its recorded revision, e.g. datasets/usem-corpus-en.
 [group('models')]
 fetch_model directory:
   git submodule update --init -- {{ quote(directory) }}

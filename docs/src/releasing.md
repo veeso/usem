@@ -1,17 +1,82 @@
-# Release a model
+# Release a model or a dataset
+
+A release is a model or a dataset that other people can download, verify and
+rely on. Follow the steps of each procedure in order. Every step has a command or
+a file to check, and a release is not done until the last step is.
+
+Use the names of [Model and dataset names](naming.md): the official name in prose
+and the repository name in paths and code.
+
+## A model needs a release dataset
+
+**A model can be released only with a release dataset.** The data that selected
+its vocabulary, trained its rows and produced its published scores must come from
+a public `usem-corpus-<language>` dataset, pinned at a tagged commit. A research
+dataset, named `usem-lab-<subject>`, is not enough.
+
+An experiment may use a research dataset. Before its result is released, publish
+that data as a release dataset:
+
+- If every data file has the same SHA-256, the recorded scores stay valid and the
+  model is not trained again.
+- If any record, label or split differs, train and score the model again on the
+  release dataset.
+
+## Release a dataset
+
+1. **Check the rights.** Every source must allow redistribution. Pin the commit
+   and the checksum of each one in `sources.lock.json`, and put its license text
+   in `LICENSES/`. Each record names its source and license.
+2. **Check the splits.** Records are grouped by command family and source
+   document before they are split, so that no group is in two splits.
+   Translations of one source stay in the same split.
+3. **Review it.** The maintainer approves the `test` split. The card says which
+   splits were reviewed, by whom and when, which were not, and which text a
+   language model wrote.
+4. **Name it.** Choose `usem-corpus-<language>`.
+5. **Write the checksums.** `manifest.json` holds the SHA-256 of every file in
+   `data/`, the split salt and the record counts.
+6. **Upload privately.** Upload the files and the card to a private Hugging Face
+   dataset, and record the commit. To promote a research dataset without changing
+   its data, rename its repository instead, which keeps its commits. It is already
+   public, so steps 8 and 9 apply before the rename.
+7. **Download the pinned commit.** Download it into a new folder and compare every
+   file in `data/` with `manifest.json`.
+8. **Write the card.** Use the sections below.
+9. **Ask the maintainer.** Show the rendered card, the sources, the licenses and
+   the review status, and wait for approval.
+10. **Publish.** Make the repository public and tag the approved commit `v1`.
+    Never move a tag.
+11. **Check as a stranger.** Download the tag without a token and compare the
+    checksums again.
+12. **Register in this repository.** Add the submodule under `datasets/`, pinned
+    to the tagged commit, and update the registry in `README.md` and
+    `docs/src/index.md`.
+
+### Dataset card sections
+
+The front matter has `license`, `language`, `pretty_name` and `task_categories`.
+The title is the official name, and these sections follow in this order:
+
+1. **Purpose.** What the dataset is for, what it is not for and the areas it
+   covers.
+2. **Sources.** Every source with its version, content and license.
+3. **Changes to the source text.** What was removed, cut or relabelled.
+4. **Splits.** How records are grouped and the counts of each split.
+5. **Authorship and review.** Who or what wrote the authored text, and the review
+   status of each split.
+6. **Scoring.** The rules behind the scores that the model READMEs report.
+7. **Files and reproduction**, **Versions** and **License**.
+
+## Release a model
 
 This is the procedure that published [µSEM-500K-en and µSEM-1M-en](models.md).
-Follow it for every later release, in this order. Every step has a command or a
-file to check, and a release is not done until the last step is.
-
-Use the names of [Model names](naming.md): the official name in prose and the
-repository name in paths and code.
-
-## Procedure
 
 1. **Pick a candidate.** Take the Lab folder that a research report chose, with
    its size-matched control. Its scores and its `SHA256SUMS` must already be
-   published in a Lab repository. No model is trained or scored again.
+   published in a Lab repository. Its data must be a
+   [release dataset](#a-model-needs-a-release-dataset). If it is not, release the
+   dataset first. With identical data, no model is trained or scored again.
 2. **Name it.** Choose `usem-<size>-<language>`.
 3. **Register it.** Add a `Release` to `RELEASES` in
    `tools/usem_embedded/release.py` with its Lab folder, control, loss limit and
@@ -58,9 +123,9 @@ repository name in paths and code.
     to the tagged commit, and update the registry in `README.md` and
     `docs/src/index.md`, and the section of [Release models](models.md).
 
-## README sections
+### Model README sections
 
-Every release README starts with the front matter (`license`, `base_model`,
+Every model release README starts with the front matter (`license`, `base_model`,
 `library_name`, `language`, `datasets` and `tags`), the title, and the µSEM logo
 from `https://usem.veeso.dev/logotype-200.png`. The sections follow in this
 order:
@@ -80,12 +145,12 @@ order:
    the standard files for any other runtime, and then show a microcontroller
    loader. The model does not depend on esp-agent, which appears only as one
    loader of `packed.bin`.
-6. **How it was made.** The parent and every source at its revision, with the
-   reports.
+6. **How it was made.** The parent, the release dataset and every other source at
+   its revision, with the reports.
 7. **Files**, **Versions** and **License**.
 
 ## A new language
 
-A language other than English needs its own split, its own reference model and
+A language other than English needs its own release dataset, its own reference model and
 the loss limits of the [specification](specification.md). Do not reuse the
 English scores, the English prototypes or the English `reference.json`.

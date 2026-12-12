@@ -1,6 +1,7 @@
 # Model directories enter the index as submodule pointers.
 /models/*/*
 /experiments/*/*
+/datasets/*/*
 
 # Local training and export artifacts.
 *.safetensors
