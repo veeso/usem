@@ -15,7 +15,7 @@ and the language in lowercase. The repository name is lowercase ASCII.
 
 The size is the rounded number of learned weights, never a number of bytes.
 `500K` means 512,000 weights and `1M` means 1,024,000. µSEM-500K-en is a
-666,244-byte file, because the file also holds the scales and the header.
+666,252-byte file, because the file also holds the scales and the header.
 
 `µSEM-500K` without a language names the size across all languages.
 

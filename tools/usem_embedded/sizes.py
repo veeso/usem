@@ -253,7 +253,7 @@ def check_image(folder: Path) -> tuple[Encoded, bytes]:
     try:
         header, stored = read_v2(image)
     except ValueError as error:
-        raise ModelError(f"{path} is not a version 2 image: {error}") from error
+        raise ModelError(f"{path} is not a version 2 or 3 image: {error}") from error
     rows, width = model.table.shape
     shape = (header["vocab_size"], header["dim"], header["unk_id"])
     if shape != (rows, width, model.unk_id):

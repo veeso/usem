@@ -8,8 +8,8 @@ and uses them in its examples.
 
 | Model                         | Parameters | Packed bytes | Firmware image | Routing, test | Hit@3, test | General English Hit@3, test |
 | ----------------------------- | ---------: | -----------: | -------------: | ------------: | ----------: | --------------------------: |
-| [µSEM-500K-en](#µsem-500k-en) |    512,000 |      666,244 |        890,272 |        19.63% |      63.35% |                      50.35% |
-| [µSEM-1M-en](#µsem-1m-en)     |  1,024,000 |    1,336,616 |      1,610,800 |        19.86% |      65.84% |                      59.57% |
+| [µSEM-500K-en](#µsem-500k-en) |    512,000 |      666,252 |        890,272 |        19.63% |      63.35% |                      50.35% |
+| [µSEM-1M-en](#µsem-1m-en)     |  1,024,000 |    1,336,624 |      1,610,800 |        19.86% |      65.84% |                      59.57% |
 
 Pick µSEM-500K-en when the model must fit in about 700 KB of flash. Pick
 µSEM-1M-en when you can spare 1.3 MB: it scores higher on every measure here.
@@ -30,7 +30,7 @@ reads its files, and firmware can keep `packed.bin` in flash.
 | Vocabulary × width      | 8,000 × 64                                                                                                                                                                                            |
 | Parameters              | 512,000                                                                                                                                                                                               |
 | Precision               | INT8, one scale per row                                                                                                                                                                               |
-| Packed size             | 666,244 bytes                                                                                                                                                                                         |
+| Packed size             | 666,252 bytes                                                                                                                                                                                         |
 | Language                | English                                                                                                                                                                                               |
 | Dataset                 | [µSEM-Corpus-en](https://huggingface.co/datasets/veeso/usem-corpus-en) `v1`, commit [`443c3f8`](https://huggingface.co/datasets/veeso/usem-corpus-en/commit/443c3f8499c4aa95400f0bb449a14103ffb9d14c) |
 | License                 | MIT                                                                                                                                                                                                   |
@@ -91,7 +91,7 @@ reads its files, and firmware can keep `packed.bin` in flash.
 | Vocabulary × width      | 16,000 × 64                                                                                                                                                                                           |
 | Parameters              | 1,024,000                                                                                                                                                                                             |
 | Precision               | INT8, one scale per row                                                                                                                                                                               |
-| Packed size             | 1,336,616 bytes                                                                                                                                                                                       |
+| Packed size             | 1,336,624 bytes                                                                                                                                                                                       |
 | Language                | English                                                                                                                                                                                               |
 | Dataset                 | [µSEM-Corpus-en](https://huggingface.co/datasets/veeso/usem-corpus-en) `v1`, commit [`443c3f8`](https://huggingface.co/datasets/veeso/usem-corpus-en/commit/443c3f8499c4aa95400f0bb449a14103ffb9d14c) |
 | License                 | MIT                                                                                                                                                                                                   |

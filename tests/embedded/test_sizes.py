@@ -189,7 +189,7 @@ def packed_lab(tiny_inputs, tmp_path) -> Path:
     rows = load_model(lab / variant_name(SMALL, "f32")).table
     for encoding in ENCODINGS:
         # An INT8 image is packed from the F32 rows, never from the decoded ones.
-        image = write_image(V1, encode(rows, encoding), version=2)
+        image = write_image(V1, encode(rows, encoding), version=3)
         (lab / variant_name(SMALL, encoding) / "packed.bin").write_bytes(image)
     return lab
 

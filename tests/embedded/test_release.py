@@ -53,7 +53,7 @@ def lab(tiny_model, tmp_path, monkeypatch) -> Path:
         tiny_model / "tokenizer.json", decode(encoded), {"shape": "tiny"}, folder
     )
     header = V1Header(len(TINY_VOCAB), 4, 1, 100, b"vocab")
-    (folder / "packed.bin").write_bytes(write_image(header, encoded))
+    (folder / "packed.bin").write_bytes(write_image(header, encoded, version=3))
     pin(folder, monkeypatch)
     monkeypatch.setitem(
         release.RELEASES, "usem-500k-en", Release(FOLDER, "control", 0.03, 1_000_000)
