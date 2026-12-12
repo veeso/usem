@@ -30,8 +30,8 @@ Pick µSEM-500K-en when the model must fit in about 700 KB of flash, and
 
 | Model on Hugging Face                                     | Parameters | Language | Pinned revision                                                                                        | Model license |
 | --------------------------------------------------------- | ---------: | -------- | ------------------------------------------------------------------------------------------------------ | ------------- |
-| [µSEM-500K-en](https://huggingface.co/veeso/usem-500k-en) |    512,000 | English  | [`a4fac87`](https://huggingface.co/veeso/usem-500k-en/commit/a4fac871bc44ea8924651e575a352d17c3a3dd61) | MIT           |
-| [µSEM-1M-en](https://huggingface.co/veeso/usem-1m-en)     |  1,024,000 | English  | [`870bce0`](https://huggingface.co/veeso/usem-1m-en/commit/870bce0e392e88986eb7989dac07f8559f63d75d)   | MIT           |
+| [µSEM-500K-en](https://huggingface.co/veeso/usem-500k-en) |    512,000 | English  | [`340146f`](https://huggingface.co/veeso/usem-500k-en/commit/340146fd9be3bc1a97259cf9d8daaa8ef3c70d73) | MIT           |
+| [µSEM-1M-en](https://huggingface.co/veeso/usem-1m-en)     |  1,024,000 | English  | [`4f355e3`](https://huggingface.co/veeso/usem-1m-en/commit/4f355e3469b5578a8e7e2cb7b33680bce4a512c5)   | MIT           |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -59,9 +59,9 @@ one comes from an [experiment report](experiments/index.md).
 | Model on Hugging Face                                                                                     |           Parameters | Language | Pinned revision                                                                                                                | Model license |
 | --------------------------------------------------------------------------------------------------------- | -------------------: | -------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- |
 | [usem-lab-potion-2m-embedded-en](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en)             |            1,024,000 | English  | [`24153ed`](https://huggingface.co/veeso/usem-lab-potion-2m-embedded-en/commit/24153ed1a280396342271b3163d1174b1764e4cb)       | MIT           |
-| [usem-lab-embedded-en-precision-width](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width) | 256,000 to 1,024,000 | English  | [`5fc3458`](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width/commit/5fc34580094be7c7b2da6e43f489a884649d4e46) | MIT           |
-| [usem-lab-embedded-en-vocab-size](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size)           | 256,000 to 1,024,000 | English  | [`b9d9351`](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size/commit/b9d9351b6186e4a582987ccdb2e5b6f9d83c2967)      | MIT           |
-| [usem-lab-embedded-en-4k-retrain](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain)           |   256,000 to 512,000 | English  | [`713eb55`](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain/commit/713eb55dc673f71886d91442bda8835435b45608)      | MIT           |
-| [usem-lab-embedded-en-shapes](https://huggingface.co/veeso/usem-lab-embedded-en-shapes)                   | 512,000 to 1,024,000 | English  | [`081bc1e`](https://huggingface.co/veeso/usem-lab-embedded-en-shapes/commit/081bc1e2d3df404dd15a0fa9d7dee2db6dc0afaf)          | MIT           |
+| [usem-lab-embedded-en-precision-width](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width) | 256,000 to 1,024,000 | English  | [`e50b85c`](https://huggingface.co/veeso/usem-lab-embedded-en-precision-width/commit/e50b85c7e3656999e273310fa2be88d66275969d) | MIT           |
+| [usem-lab-embedded-en-vocab-size](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size)           | 256,000 to 1,024,000 | English  | [`f24c263`](https://huggingface.co/veeso/usem-lab-embedded-en-vocab-size/commit/f24c263160b81a381b96a346963cc44fcc8296b3)      | MIT           |
+| [usem-lab-embedded-en-4k-retrain](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain)           |   256,000 to 512,000 | English  | [`787550e`](https://huggingface.co/veeso/usem-lab-embedded-en-4k-retrain/commit/787550e45fc8a3fb366f7b81d21ba9bc88840f9e)      | MIT           |
+| [usem-lab-embedded-en-shapes](https://huggingface.co/veeso/usem-lab-embedded-en-shapes)                   | 512,000 to 1,024,000 | English  | [`7bb847d`](https://huggingface.co/veeso/usem-lab-embedded-en-shapes/commit/7bb847decfa583b7de50c1f84e5b82ce253d1f14)          | MIT           |
 
 <!-- markdownlint-enable MD013 -->

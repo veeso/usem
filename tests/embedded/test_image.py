@@ -106,6 +106,48 @@ def test_read_v2_round_trip(encoding):
     assert np.array_equal(decode(stored), decode(encoded))
 
 
+@pytest.mark.parametrize("encoding", ENCODINGS)
+def test_v3_header_and_fingerprint(encoding):
+    encoded = encode(TABLE, encoding)
+
+    image = write_image(read_v1(v1_image()), encoded, version=3)
+
+    version, vocab_offset, vocab_len = (
+        struct.unpack_from("<3I", image, 8)[0],
+        *(struct.unpack_from("<2I", image, 28)),
+    )
+    assert (version, vocab_offset, vocab_len) == (3, 72, len(VOCAB))
+    header, stored = read_v2(image)
+    assert header["fingerprint"] == struct.unpack_from("<Q", image, 60)[0]
+    assert struct.unpack_from("<I", image, 68)[0] == 0
+    assert breakdown(image)["header"] == 72
+    assert np.array_equal(decode(stored), decode(encoded))
+
+
+def test_v3_fingerprint_is_fnv1a_of_the_content():
+    image = write_image(V1, encode(TABLE[:3], "int8-row"), version=3)
+    header, _ = read_v2(image)
+
+    # The same fields, then the vocabulary, the 3 scales and the 12 table bytes.
+    scales = image[header["scales_offset"] :][: header["scales_len"]]
+    table = image[header["table_offset"] :][: header["table_len"]]
+    fields = (3, 4, 1, 100, 2, 2)
+    expected = 0xCBF29CE484222325
+    for byte in (
+        b"".join(struct.pack("<Q", f) for f in fields) + b"vocab" + scales + table
+    ):
+        expected = (expected ^ byte) * 0x100000001B3 % 2**64
+    assert header["fingerprint"] == expected
+
+
+def test_read_v2_rejects_a_fingerprint_of_other_content():
+    image = bytearray(write_image(V1, encode(TABLE[:3], "int8-row"), version=3))
+    image[-1] ^= 1
+
+    with pytest.raises(ValueError, match="fingerprint"):
+        read_v2(bytes(image))
+
+
 @pytest.mark.parametrize(
     "image",
     [b"", b"ESPAGENT" + struct.pack("<I", 1) + bytes(52), v1_image()],

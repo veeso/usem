@@ -42,10 +42,10 @@ REFERENCE_SHA256 = {
     "model.bin": "29573168b9a88b69e73caf58360f23290bf9ca00331af5bc88c45b7218ff555e",
 }
 
-# esp-agent `main`, whose `esp-agent-pack` writes every packed image of #86:
-# `feat(model)!: load and pool f16 and int8 embedding tables`.
+# esp-agent `main`, whose `esp-agent-pack` writes every packed image as version 3:
+# `feat(model)!: fingerprint models and refuse prototypes of another model`.
 PACKER_REPO = "veeso/esp-agent"
-PACKER_REVISION = "8751e222e8eded566dcaddad3de1f202eeb8cd72"
+PACKER_REVISION = "577171a57bcde60c40228ac17c1ec14d73007c4b"
 
 # The #86 vocabulary-size Lab model whose `v4k-f32` and `v8k-f32` rows #117 retrains.
 VOCAB_LAB_REPO = "veeso/usem-lab-embedded-en-vocab-size"
@@ -88,7 +88,7 @@ VOCAB_LAB_SHA256 = {
 
 # The #87 compact-shapes Lab model whose folders become the first two releases.
 SHAPES_LAB_REPO = "veeso/usem-lab-embedded-en-shapes"
-SHAPES_LAB_REVISION = "081bc1e2d3df404dd15a0fa9d7dee2db6dc0afaf"
+SHAPES_LAB_REVISION = "7bb847decfa583b7de50c1f84e5b82ce253d1f14"
 SHAPES_LAB_SHA256 = {
     "v8k-d64-copied-start-int8-row": {
         "config.json": (
@@ -98,7 +98,7 @@ SHAPES_LAB_SHA256 = {
             "79e843496690c9266f675bdf59809e07b0615fb1fed72c4170a781f52c498312"
         ),
         "packed.bin": (
-            "e1ea62e0bae967ba86e25031c383b42a383c3ddc4c320c9a7cd855af1fc7c62e"
+            "eed5b61a6e93deac013b5e0643e24f7cb08c43f1c31e884acc351134117397d8"
         ),
         "recipe.json": (
             "6973e712b8c53f916e0174e886dca09fa771e877c5932704a04ea6f72b09098d"
@@ -118,7 +118,7 @@ SHAPES_LAB_SHA256 = {
             "dc4dfcabc402d0170af9f3bee66481e0c39543f922626e96be6f90d57b4bb767"
         ),
         "packed.bin": (
-            "33f678c82570b6190fb98ad9bdd468c56e14963ae6cc5fd3c99027c000d946bb"
+            "d5b7672879954582dbf9fd99132f9fd1cfb14654b3c5c0361935595f505c71fc"
         ),
         "recipe.json": (
             "da1a1a15ced591d8b5536845bf3bc15135b3e651647c0fc3eb00c5ecefcebe18"
