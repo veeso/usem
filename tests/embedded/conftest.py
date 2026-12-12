@@ -7,6 +7,8 @@ import yaml
 from safetensors.numpy import save_file
 from tokenizers import Tokenizer, models, normalizers, pre_tokenizers, processors
 
+from usem_embedded.vocab import VocabPlan
+
 TINY_VOCAB = [
     "[PAD]",
     "[UNK]",
@@ -155,3 +157,21 @@ def write_dataset(tmp_path: Path) -> Path:
         encoding="utf-8",
     )
     return tmp_path
+
+
+def fake_teacher(tokens):
+    """A deterministic 16-wide vector per token, so PCA has something to reduce."""
+    rng = np.random.default_rng(0)
+    basis = rng.normal(size=(16,))
+    return np.stack(
+        [basis * (i + 1) + rng.normal(size=16) for i, _ in enumerate(tokens)]
+    )
+
+
+def plan_of(tokens):
+    return VocabPlan(
+        tokens=tuple(tokens),
+        source_ids=(None,) * len(tokens),
+        ranks=tuple(range(len(tokens))),
+        stats={},
+    )

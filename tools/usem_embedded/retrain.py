@@ -61,6 +61,27 @@ def check_inputs(
                 raise ModelError(f"checksum mismatch for {folder}/{name}")
 
 
+def teacher_block(
+    rows: np.ndarray,
+    plan: VocabPlan,
+    dim: int,
+    encode: Callable[[Sequence[str]], np.ndarray] | None = None,
+) -> tuple[np.ndarray, float]:
+    """`dim` teacher columns, scaled to the mean non-special row norm of `rows`.
+
+    Returns the float32 block and the scale applied to it. The rows of the special
+    tokens are zero.
+    """
+    added = distill_rows(plan, TEACHER_REPO, TEACHER_REVISION, dim=dim, encode=encode)
+    added[: len(SPECIALS)] = 0
+    body = slice(len(SPECIALS), None)
+    scale = float(
+        np.linalg.norm(rows[body], axis=1).mean()
+        / np.linalg.norm(added[body], axis=1).mean()
+    )
+    return (added * scale).astype(np.float32), scale
+
+
 def widen_rows(
     rows: np.ndarray,
     plan: VocabPlan,
@@ -74,21 +95,8 @@ def widen_rows(
     """
     if width <= rows.shape[1]:
         raise ValueError(f"width must be wider than {rows.shape[1]}, not {width}")
-    added = distill_rows(
-        plan,
-        TEACHER_REPO,
-        TEACHER_REVISION,
-        dim=width - rows.shape[1],
-        encode=encode,
-    )
-    added[: len(SPECIALS)] = 0
-    body = slice(len(SPECIALS), None)
-    scale = float(
-        np.linalg.norm(rows[body], axis=1).mean()
-        / np.linalg.norm(added[body], axis=1).mean()
-    )
-    wide = np.concatenate([rows, (added * scale).astype(np.float32)], axis=1)
-    return wide.astype(np.float32), scale
+    block, scale = teacher_block(rows, plan, width - rows.shape[1], encode)
+    return np.concatenate([rows, block], axis=1).astype(np.float32), scale
 
 
 def start_rows(
@@ -241,7 +249,7 @@ def export_shape(
     return summary
 
 
-def _git_head() -> str:
+def git_head() -> str:
     try:
         return subprocess.run(
             ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
@@ -321,7 +329,7 @@ def sweep(
         "recipe": asdict(chosen),
         "rule": CHOICE_RULE,
         "time": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_head": _git_head(),
+        "git_head": git_head(),
         "control": {key: control[key] for key in SUMMARY_KEYS},
     }
     write_json(out / "selection.json", selection)

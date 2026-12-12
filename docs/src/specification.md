@@ -39,14 +39,17 @@ per weight. [Issue #84][i84] tests precision alone on the original Potion
 table, comparing F16 and INT8 with F32 before trying a lower-precision
 encoding on the smaller models.
 
-| Family member | Approximate weights | Vocabulary entries × values per entry to compare |
-| ------------- | ------------------: | ------------------------------------------------ |
-| µSEM-500K     |             512,000 | 16,000 × 32 · 8,000 × 64                         |
-| µSEM-1M       |           1,024,000 | 16,000 × 64 · 8,000 × 128                        |
+| Family member | Approximate weights | Vocabulary entries × values per entry to compare | Shape chosen ([#87 report][r87]) |
+| ------------- | ------------------: | ------------------------------------------------ | -------------------------------- |
+| µSEM-500K     |             512,000 | 16,000 × 32 · 8,000 × 64                         | 8,000 × 64                       |
+| µSEM-1M       |           1,024,000 | 16,000 × 64 · 8,000 × 128                        | 16,000 × 64                      |
 
-**Start with µSEM-500K.** Compare 16,000 × 32 with 8,000 × 64 first.
-Both use subsets of the embedded vocabulary, and the second keeps
-Potion's vector width. 4,000 × 128 was tested and dropped ([#117 report][r117]).
+**Start with µSEM-500K.** 16,000 × 32 and 8,000 × 64 were compared
+([#87 report][r87]). 8,000 × 64 meets every validation and board limit.
+16,000 × 32 fails validation at every start and precision tested, so it is
+a measured blocker. The same report chooses 16,000 × 64 for µSEM-1M, because
+8,000 × 128 retrieves best but misses the peak heap and warm search limits on
+the board. 4,000 × 128 was tested and dropped ([#117 report][r117]).
 Retraining with the negative commands in the loss left 19 wrong actions on
 validation against 10 for the 16,000 entry reference, and the shape also missed
 the peak heap and warm search limits on the board. The relevant comparison is
@@ -99,9 +102,9 @@ whether the model works beyond those 24 examples.
 - **Board cost.** Compare release builds on the 16 MiB ESP32-S3-WROOM-1-N16R8
   at 240 MHz with PSRAM disabled. Aim for a complete packed model **under
   1 MB (1,000,000 bytes)**, including tokenizer, weights, scales, headers
-  and padding. Every dedicated language edition must fit in **2 MB
-  (2,000,000 bytes)**. The tighter proposed ceiling for 500K is
-  1.5 MiB. Only the shared multilingual image may
+  and padding. µSEM-500K keeps this ceiling. The maintainer set the ceiling of µSEM-1M to **1.5 MB
+  (1,500,000 bytes)** on 2026-12-12. Every dedicated language edition must
+  fit in **2 MB (2,000,000 bytes)**. Only the shared multilingual image may
   exceed 2 MB. Require a smaller total firmware
   image than Potion and zero allocations on warmed search. As a
   proposed latency limit, allow 25% above Potion's warm mean on the same
@@ -171,6 +174,12 @@ each row of the family table at the same precision. Start at 500K, where
 the best validation retrieval score among candidates that meet the command,
 size and latency limits. Break ties with smaller packed size, then lower
 board latency. Rebuild indexes for each model and reject stale identities.
+Result ([report][r87]): 8,000 × 64 for 500K and 16,000 × 64 for 1M, both with
+the rows of #86 at INT8 with one scale per row. 16,000 × 32 is a measured
+blocker, and 8,000 × 128 misses two board limits. The 500K choice makes one
+more wrong action than the reference on test, which is an open question for
+#89. An index is refused when it was built with another model of equal width,
+but a stored prototype is not.
 
 **R-08 [#88][i88]** — First freeze the English splits for #84 and #86.
 Starting from pinned Potion, adapt the embeddings to commands and manuals.
@@ -252,4 +261,5 @@ closing the parent.
 [potion]: https://huggingface.co/minishlab/potion-base-2M/tree/389b9f64be5aa4ae7a6bc6fe95ef20ce485ae5da
 [r117]: experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md
 [r84]: experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md
+[r87]: experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md
 [r88]: experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md

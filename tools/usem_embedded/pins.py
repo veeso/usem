@@ -51,6 +51,17 @@ PACKER_REVISION = "8751e222e8eded566dcaddad3de1f202eeb8cd72"
 VOCAB_LAB_REPO = "veeso/usem-lab-embedded-en-vocab-size"
 VOCAB_LAB_REVISION = "b9d9351b6186e4a582987ccdb2e5b6f9d83c2967"
 VOCAB_LAB_SHA256 = {
+    "v16k-f32": {
+        "model.safetensors": (
+            "0e230923233ca8ac2650136c88558bb81a42cc8fe18b4365b5f4b2b1596b58f8"
+        ),
+        "tokenizer.json": (
+            "6c89a74edc7fa1777ca0f839a9531c6442e1c3a5ebe8080b27b9d49d21f31416"
+        ),
+        "plan.json": (
+            "807b67a419cb5be59b998eb0c9b34199bfc7c83962e1da985dd4d456a934a042"
+        ),
+    },
     "v4k-f32": {
         "model.safetensors": (
             "fc3cf82382cad3d8bd75bc15fa045ea075efa0f78407b459e37e111182da1c03"
