@@ -4,6 +4,12 @@ Every µSEM Lab experiment publishes an IMRaD report here, including the ones
 that fail. The results are research evidence, not releases. The models they
 produce are listed as experimental models on the [home page](../index.md).
 
+Reports written before 2026-12-13 call the English data `usem-lab-en-splits`. It
+is now the release dataset
+[µSEM-Corpus-en](https://huggingface.co/datasets/veeso/usem-corpus-en), with the
+same data files. To run their commands on the current checkout, replace
+`experiments/usem-lab-en-splits` with `datasets/usem-corpus-en`.
+
 Reports are listed oldest first.
 
 - [Train the first ESP-focused embedding model starting from Potion 2M](2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md),

@@ -14,8 +14,8 @@
 # Models
 
 - [Release models](models.md)
-- [Model names](naming.md)
-- [Release a model](releasing.md)
+- [Model and dataset names](naming.md)
+- [Release a model or a dataset](releasing.md)
 
 # Experiments
 

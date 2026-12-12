@@ -23,6 +23,7 @@
     ".claude",
     ".superpowers",
     ".venv",
+    "datasets",
     "docs/book",
     "experiments",
     "models",

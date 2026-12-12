@@ -42,7 +42,7 @@ testpaths = ["tests"]
 [tool.ruff]
 src = ["tools", "tests/embedded"]
 # Vendored skills and model submodules follow their own upstream style.
-extend-exclude = [".agents", ".claude", "experiments", "models"]
+extend-exclude = [".agents", ".claude", "datasets", "experiments", "models"]
 
 [tool.ty.src]
 include = ["tools", "tests"]

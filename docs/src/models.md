@@ -23,16 +23,17 @@ Firmware images are the ESP32-S3 baseline example, measured on one board.
 microcontrollers. It works without esp-agent, in Python or in any runtime that
 reads its files, and firmware can keep `packed.bin` in flash.
 
-| Fact                    | Value                                                                                                                  |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Hugging Face repository | [veeso/usem-500k-en](https://huggingface.co/veeso/usem-500k-en)                                                        |
-| Pinned revision         | [`9f24433`](https://huggingface.co/veeso/usem-500k-en/commit/9f244336ad4afca03670eed4240cb1260a53e46c), after tag `v1` |
-| Vocabulary × width      | 8,000 × 64                                                                                                             |
-| Parameters              | 512,000                                                                                                                |
-| Precision               | INT8, one scale per row                                                                                                |
-| Packed size             | 666,244 bytes                                                                                                          |
-| Language                | English                                                                                                                |
-| License                 | MIT                                                                                                                    |
+| Fact                    | Value                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hugging Face repository | [veeso/usem-500k-en](https://huggingface.co/veeso/usem-500k-en)                                                                                                                                       |
+| Pinned revision         | [`a4fac87`](https://huggingface.co/veeso/usem-500k-en/commit/a4fac871bc44ea8924651e575a352d17c3a3dd61), after tag `v1`                                                                                |
+| Vocabulary × width      | 8,000 × 64                                                                                                                                                                                            |
+| Parameters              | 512,000                                                                                                                                                                                               |
+| Precision               | INT8, one scale per row                                                                                                                                                                               |
+| Packed size             | 666,244 bytes                                                                                                                                                                                         |
+| Language                | English                                                                                                                                                                                               |
+| Dataset                 | [µSEM-Corpus-en](https://huggingface.co/datasets/veeso/usem-corpus-en) `v1`, commit [`443c3f8`](https://huggingface.co/datasets/veeso/usem-corpus-en/commit/443c3f8499c4aa95400f0bb449a14103ffb9d14c) |
+| License                 | MIT                                                                                                                                                                                                   |
 
 Held-out scores, test then validation:
 
@@ -83,16 +84,17 @@ the reports of [#88](experiments/2026-12-11-train-the-first-esp-focused-embeddin
 microcontrollers. It works without esp-agent, in Python or in any runtime that
 reads its files, and firmware can keep `packed.bin` in flash.
 
-| Fact                    | Value                                                                                                                |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Hugging Face repository | [veeso/usem-1m-en](https://huggingface.co/veeso/usem-1m-en)                                                          |
-| Pinned revision         | [`c6a06b2`](https://huggingface.co/veeso/usem-1m-en/commit/c6a06b2964178ca0300ff1d369889454f294f26c), after tag `v1` |
-| Vocabulary × width      | 16,000 × 64                                                                                                          |
-| Parameters              | 1,024,000                                                                                                            |
-| Precision               | INT8, one scale per row                                                                                              |
-| Packed size             | 1,336,616 bytes                                                                                                      |
-| Language                | English                                                                                                              |
-| License                 | MIT                                                                                                                  |
+| Fact                    | Value                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hugging Face repository | [veeso/usem-1m-en](https://huggingface.co/veeso/usem-1m-en)                                                                                                                                           |
+| Pinned revision         | [`870bce0`](https://huggingface.co/veeso/usem-1m-en/commit/870bce0e392e88986eb7989dac07f8559f63d75d), after tag `v1`                                                                                  |
+| Vocabulary × width      | 16,000 × 64                                                                                                                                                                                           |
+| Parameters              | 1,024,000                                                                                                                                                                                             |
+| Precision               | INT8, one scale per row                                                                                                                                                                               |
+| Packed size             | 1,336,616 bytes                                                                                                                                                                                       |
+| Language                | English                                                                                                                                                                                               |
+| Dataset                 | [µSEM-Corpus-en](https://huggingface.co/datasets/veeso/usem-corpus-en) `v1`, commit [`443c3f8`](https://huggingface.co/datasets/veeso/usem-corpus-en/commit/443c3f8499c4aa95400f0bb449a14103ffb9d14c) |
+| License                 | MIT                                                                                                                                                                                                   |
 
 Held-out scores, test then validation:
 
@@ -147,5 +149,6 @@ Each release gets its own section on this page with these facts:
 - the known limits;
 - the held-out quality, as absolute scores;
 - the firmware bytes, the peak RAM and the board timings;
+- the release dataset and its pinned revision;
 - the license;
 - the experiment reports the release came from.

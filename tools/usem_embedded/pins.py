@@ -16,9 +16,9 @@ TRAIN_SEED = 42
 SPLIT_SALT = "usem-0.8-en-v1"
 SAMPLE_SEED = 20261211
 
-# The grouped 0.8 split.
-SPLIT_REPO = "veeso/usem-lab-en-splits"
-SPLIT_REVISION = "fe1cb89b2a2ae34fc2c6e22122ed3fd32f2cfdcd"
+# The release dataset, tag `v1`. Lab recipes pin `fe1cb89`, with the same data files.
+SPLIT_REPO = "veeso/usem-corpus-en"
+SPLIT_REVISION = "443c3f8499c4aa95400f0bb449a14103ffb9d14c"
 
 # esp-agent's `MatchPolicy::DEFAULT`.
 MIN_SIMILARITY = 0.20
