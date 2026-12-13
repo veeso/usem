@@ -92,10 +92,25 @@ whether the model works beyond those 24 examples.
   500K. Report general-English retrieval
   separately, with the same loss limits. Count unsupported or ambiguous
   commands that cause a wrong action separately and allow no increase.
-- **Language quality.** Score each dedicated edition on human-reviewed commands
-  and passages in its own language. Pin a suitable same-language reference
-  before tuning and apply the loss allowance for that parameter count. For
-  the shared 1M model, use the two-point allowance in each language.
+- **Language quality.** Judge each dedicated edition on the held-out commands
+  and passages of its own language. An edition qualifies when, on those cases:
+  it misses no limit against Potion multilingual cut to its first 64 values
+  (above 0.95 × its score, the loss limit of its size and no more wrong
+  actions); its routing accuracy and its Hit@3 are each at most **5 points**
+  below the English release of the same size on the same record ids; it passes
+  every board limit below; and its `test` split is reviewed and approved. The
+  maintainer approved this rule on 2026-12-12. It replaced the first proposal,
+  which compared each edition with the full 256-value Potion multilingual
+  model. That reference also refuses both English releases on test (63% and 66%
+  Hit@3 against 71%), so it is reported and never blocks. The specification asked
+  for human-reviewed data. Only Italian could be reviewed by the maintainer, and
+  that review did not happen, so an independent AI reviewer read the test
+  commands, queries, passages and baseline texts in each language. The packets
+  omitted the general retrieval questions and paragraphs. The AI reviewer
+  can share a mistake with the models that translated the text, and no native
+  speaker has checked it.
+  Every card and the report say which kind of review a language had.
+  For the shared 1M model, use the two-point allowance in each language.
   Compare cross-language Hit@3 with a pinned multilingual reference on all
   30 ordered language pairs. Apply the allowance to each direction and report
   those scores separately. Italian-to-English and English-to-Italian search
@@ -211,6 +226,15 @@ cross-language results.
 **R-09 [#110][i110]** — For each English size, qualify the five dedicated
 editions against the shared model on the same splits. Give each edition a
 verified download or a specific blocker.
+Done on 2026-12-13: Italian, French, German, Simplified Chinese and Spanish
+editions of both sizes were built by translating µSEM-Corpus-en under the same
+record ids and splits, and by aligning each model with the vectors of
+µSEM-1M-en. All ten pass every board limit on the ESP32-S3. Only the two
+Spanish editions meet every quality limit on test and on validation. The
+other eight miss a limit against Potion multilingual or against the English
+release, as the [report](experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md) lists, and none has had a
+human review of its test split. The shared model of #109 is not part of this
+result.
 
 Start now from the measured baseline in [#61][i61] and [#101][i101].
 R-00 ([#81][i81], [#82][i82], [#83][i83]) supplies the broader research

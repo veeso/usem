@@ -11,7 +11,8 @@ import numpy as np
 
 from usem_embedded.compact import build_variants, check_reference, score_variants
 from usem_embedded.distill import distill_rows
-from usem_embedded.embed import load_model
+from usem_embedded.edition_cli import add_commands
+from usem_embedded.embed import ModelError, load_model, sha256_file
 from usem_embedded.evaluate import (
     Cases,
     best_run,
@@ -23,6 +24,7 @@ from usem_embedded.evaluate import (
 from usem_embedded.export import export_model, write_json
 from usem_embedded.init import transfer_rows
 from usem_embedded.pins import (
+    EDITION_SCORE_SHA256,
     POTION_MODEL_SHA256,
     POTION_REPO,
     POTION_REVISION,
@@ -30,7 +32,12 @@ from usem_embedded.pins import (
     TEACHER_REPO,
     TEACHER_REVISION,
 )
-from usem_embedded.release import build_release, check_release, evidence
+from usem_embedded.release import (
+    build_release,
+    check_release,
+    edition_evidence,
+    evidence,
+)
 from usem_embedded.retrain import (
     check_inputs,
     decide,
@@ -243,19 +250,34 @@ def run_score_vocab_sizes(args: argparse.Namespace) -> None:
 
 
 def run_release_build(args: argparse.Namespace) -> None:
-    manifest = build_release(args.repository, args.lab, args.out)
-    splits = {
-        split: evidence(
-            args.repository,
-            read_json(args.potion_scores / f"{split}.json"),
-            read_json(args.lab / "scores" / f"{split}.json"),
+    language = args.repository.rpartition("-")[2]
+    edition = language != "en"
+    if edition == (args.potion_scores is not None):
+        raise SystemExit(
+            "--potion-scores is for the English releases only, and they need it"
         )
-        for split in ("validation", "test")
-    }
+    splits = {}
+    for split in ("validation", "test"):
+        if edition:
+            path = args.lab / "scores" / f"{language}-{split}.json"
+            if sha256_file(path) != EDITION_SCORE_SHA256.get(path.name):
+                raise ModelError(f"checksum mismatch for {path}")
+            recorded = read_json(path)
+            if recorded.get("split") != split:
+                raise ModelError(f"{path} does not contain {split} scores")
+            splits[split] = edition_evidence(args.repository, recorded)
+        else:
+            splits[split] = evidence(
+                args.repository,
+                read_json(args.potion_scores / f"{split}.json"),
+                read_json(args.lab / "scores" / f"{split}.json"),
+            )
+    manifest = build_release(args.repository, args.lab, args.out)
     write_json(args.out / "evaluation.json", splits)
     print(manifest["name"], manifest["breakdown"]["total"], "bytes")
     for split, result in splits.items():
-        print(split, "missed against Potion:", result["against_potion"]["shortfalls"])
+        missed = result["misses"] if edition else result["against_potion"]["shortfalls"]
+        print(split, "missed:", missed)
 
 
 def run_release_check(args: argparse.Namespace) -> None:
@@ -451,7 +473,7 @@ def parser() -> argparse.ArgumentParser:
     )
     command.add_argument("--repository", required=True)
     command.add_argument("--lab", type=Path, required=True)
-    command.add_argument("--potion-scores", type=Path, required=True)
+    command.add_argument("--potion-scores", type=Path)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_release_build)
 
@@ -536,6 +558,8 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--test", type=Path, required=True)
     command.add_argument("--out", type=Path, required=True)
     command.set_defaults(run=run_shapes_confirm)
+
+    add_commands(commands)
 
     return root
 

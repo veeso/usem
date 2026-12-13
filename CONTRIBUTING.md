@@ -8,7 +8,11 @@ and the [AI Policy](AI_POLICY.md) before you start.
 - Read the [family specification](docs/src/specification.md) and the
   [family tracker](https://github.com/veeso/esp-agent/issues/111).
 - Open an issue before a large change, so we can agree on it first.
-- Research issues live in [esp-agent](https://github.com/veeso/esp-agent/issues).
+- Open µSEM issues in [this repository](https://github.com/veeso/usem/issues).
+  The second version of the models is tracked in
+  [#16](https://github.com/veeso/usem/issues/16).
+- Earlier research issues stay in
+  [esp-agent](https://github.com/veeso/esp-agent/issues).
 
 ## Set up
 

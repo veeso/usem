@@ -18,8 +18,17 @@ from usem_embedded.evaluate import compare, shortfalls
 from usem_embedded.export import write_json
 from usem_embedded.image import breakdown
 from usem_embedded.pins import (
+    EDITION_DATASETS,
+    EDITION_LAB_REPO,
+    EDITION_LAB_REVISION,
+    EDITION_LAB_SHA256,
+    ENGLISH_RELEASES,
+    MULTILINGUAL_REPO,
+    MULTILINGUAL_REVISION,
     PACKER_REPO,
     PACKER_REVISION,
+    PIECES_REPO,
+    PIECES_REVISION,
     POTION_REPO,
     POTION_REVISION,
     REFERENCE_FOLDER,
@@ -51,6 +60,36 @@ METRICS = ("routing_accuracy", "wrong_actions", "hit_at_3", "general_hit_at_3")
 
 
 @dataclass(frozen=True)
+class LabSource:
+    """A pinned Lab, the data its releases were split from, and what they derive from."""
+
+    repo: str
+    revision: str
+    # Lab folder to file name to SHA-256.
+    sha256: Mapping[str, Mapping[str, str]]
+    # Repository and revision of the dataset the scores come from.
+    dataset: tuple[str, str]
+    # Source name to {"repo", "revision"}, copied into the manifest as they are.
+    parents: Mapping[str, Mapping[str, str]]
+
+
+SHAPES_LAB = LabSource(
+    repo=SHAPES_LAB_REPO,
+    revision=SHAPES_LAB_REVISION,
+    sha256=SHAPES_LAB_SHA256,
+    dataset=(SPLIT_REPO, SPLIT_REVISION),
+    parents={
+        "potion": {"repo": POTION_REPO, "revision": POTION_REVISION},
+        "reference": {
+            "repo": REFERENCE_REPO,
+            "revision": REFERENCE_REVISION,
+            "folder": REFERENCE_FOLDER,
+        },
+    },
+)
+
+
+@dataclass(frozen=True)
 class Release:
     """The Lab folder a release is copied from, and the limits it is judged by."""
 
@@ -58,6 +97,7 @@ class Release:
     control: str
     max_loss: float
     max_packed_bytes: int
+    lab: LabSource = SHAPES_LAB
 
 
 RELEASES: dict[str, Release] = {
@@ -74,6 +114,48 @@ RELEASES: dict[str, Release] = {
         1_500_000,
     ),
 }
+
+EDITION_LANGUAGES = ("it", "fr", "de", "zh", "es")
+EDITION_FOLDERS = {"500k": "v8k", "1m": "v16k"}
+EDITION_CEILINGS = {"500k": 1_000_000, "1m": 1_500_000}
+EDITION_LOSSES = {"500k": 0.03, "1m": 0.02}
+
+
+def _edition_source(language: str) -> LabSource:
+    english_repo, english_revision = ENGLISH_RELEASES["1m"]
+    return LabSource(
+        repo=EDITION_LAB_REPO,
+        revision=EDITION_LAB_REVISION,
+        sha256=EDITION_LAB_SHA256,
+        dataset=EDITION_DATASETS[language],
+        parents={
+            "pieces": {"repo": PIECES_REPO, "revision": PIECES_REVISION},
+            "starting_rows": {
+                "repo": MULTILINGUAL_REPO,
+                "revision": MULTILINGUAL_REVISION,
+            },
+            "alignment_target": {
+                "repo": english_repo,
+                "revision": english_revision,
+            },
+            "english_corpus": {"repo": SPLIT_REPO, "revision": SPLIT_REVISION},
+        },
+    )
+
+
+RELEASES.update(
+    {
+        f"usem-{size}-{language}": Release(
+            f"{language}-{EDITION_FOLDERS[size]}-d64-int8-row",
+            "",
+            EDITION_LOSSES[size],
+            EDITION_CEILINGS[size],
+            _edition_source(language),
+        )
+        for language in EDITION_LANGUAGES
+        for size in SIZES
+    }
+)
 
 
 def official_name(repository: str) -> str:
@@ -112,7 +194,7 @@ def build_release(repository: str, lab: Path, out: Path) -> dict:
     """Copies the pinned Lab folder of a release to `out` and writes its manifest."""
     release = _release(repository)
     source = lab / release.lab_folder
-    _check_sums(source, SHAPES_LAB_SHA256[release.lab_folder])
+    _check_sums(source, release.lab.sha256[release.lab_folder])
     stored, image = check_image(source)
     if len(image) > release.max_packed_bytes:
         raise ModelError(
@@ -137,17 +219,15 @@ def build_release(repository: str, lab: Path, out: Path) -> dict:
         "breakdown": breakdown(image),
         "sources": {
             "model": {
-                "repo": SHAPES_LAB_REPO,
-                "revision": SHAPES_LAB_REVISION,
+                "repo": release.lab.repo,
+                "revision": release.lab.revision,
                 "folder": release.lab_folder,
             },
-            "potion": {"repo": POTION_REPO, "revision": POTION_REVISION},
-            "reference": {
-                "repo": REFERENCE_REPO,
-                "revision": REFERENCE_REVISION,
-                "folder": REFERENCE_FOLDER,
+            **{name: dict(parent) for name, parent in release.lab.parents.items()},
+            "split": {
+                "repo": release.lab.dataset[0],
+                "revision": release.lab.dataset[1],
             },
-            "split": {"repo": SPLIT_REPO, "revision": SPLIT_REVISION},
             "packer": {"repo": PACKER_REPO, "revision": PACKER_REVISION},
         },
     }
@@ -248,3 +328,21 @@ def evidence(repository: str, potion: Mapping, shapes: Mapping) -> dict:
         "against_potion": judged(base),
         "against_reference": judged(reference),
     }
+
+
+def edition_evidence(repository: str, scores: Mapping) -> dict:
+    """The recorded scores of a language edition on one split, without per-case outcomes.
+
+    `scores` is the output of `edition-score`. It keeps the comparisons with both
+    Potion references and with the English release, and the limits that are missed.
+    """
+    official_name(repository)
+    _, size, language = repository.split("-")
+    entry = scores["sizes"].get(size) if scores.get("language") == language else None
+    if entry is None:
+        raise ValueError(f"the scores hold no entry for {repository}")
+    kept = {
+        name: _bare(value) if isinstance(value, Mapping) else value
+        for name, value in entry.items()
+    }
+    return {"split": scores["split"]} | kept
