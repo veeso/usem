@@ -22,6 +22,7 @@ The size is the rounded number of learned weights, never a number of bytes.
 ## Language
 
 The language is the ISO 639-1 code. It is always written, English included.
+`zh` is Simplified Chinese.
 `multilingual` is the one model that serves all six languages.
 
 The names that exist or are planned are:
@@ -32,8 +33,8 @@ The names that exist or are planned are:
   `µSEM-1M-es`.
 - `µSEM-1M-multilingual`.
 
-Only the models on the [release page](models.md) exist. The others are names
-reserved for later work.
+Only the models on the [release page](models.md) exist. `µSEM-1M-multilingual`
+is a name reserved for later work.
 
 ## What is not in a model name
 

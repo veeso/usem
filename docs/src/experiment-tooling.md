@@ -129,6 +129,30 @@ pieces. That's one reason to look at the search scores as well as how
 many tokens the model recognizes. [Read the vocabulary
 experiment][vocabulary].
 
+## How do we add a language?
+
+Take the English dataset and one question: how would an Italian speaker say
+the same thing? `language-work` lists every text that needs a translation, and
+`language-translate` asks a machine translator for it, a batch at a time. The
+output file grows line by line, so a run that stops after forty minutes starts
+again where it stopped. `language-check` then looks for translations that
+dropped an identifier such as `spi_slave_init`, stopped at the token limit, left
+the text in English or, for Chinese, used one of 36 Traditional characters. It
+does not see a passage that lost a sentence and still ends normally.
+
+`language-build` joins the translations with the human commands of MASSIVE and
+writes a dataset with the same record ids and splits as the English one. If
+two commands became equal after translation, the one in training goes. Then
+`language-review` writes the test split as a table for a reviewer.
+
+`edition-train` builds the model. It keeps the pieces of a multilingual
+tokenizer, starts each row from Potion multilingual, and fits the rows so that a
+translated text gets the vector that the English release gives the English
+original. It scores the grid on validation and exports one winner per size.
+`edition-score` compares those two models on the requested split with the English
+release on the same record ids, and with Potion multilingual cut to 64 values.
+[Read the language editions experiment][languages].
+
 ## Where does esp-agent come in?
 
 For the vocabulary experiment, esp-agent's Rust packer produces the
@@ -148,6 +172,7 @@ takes. The board measurements tell me what it costs to use it.
 [english]: experiments/2026-12-11-train-the-first-esp-focused-embedding-model-starting-from-potion-2m.md
 [compact]: experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md
 [vocabulary]: experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md
+[languages]: experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md
 [board]: experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md
 [python-source]: https://github.com/veeso/usem/tree/main/tools/usem_embedded
 [esp-agent]: https://github.com/veeso/esp-agent

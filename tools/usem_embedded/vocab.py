@@ -236,6 +236,7 @@ def write_tokenizer(plan: VocabPlan, potion_tokenizer_json: Path, out: Path) -> 
     """Copies Potion's `tokenizer.json` with the new vocabulary and special token ids."""
     data = json.loads(potion_tokenizer_json.read_text(encoding="utf-8"))
     ids = {token: index for index, token in enumerate(plan.tokens)}
+    data["model"]["type"] = "WordPiece"
     data["model"]["vocab"] = ids
     data["added_tokens"] = [
         entry | {"id": ids[entry["content"]]} for entry in data["added_tokens"]

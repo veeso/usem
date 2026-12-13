@@ -27,3 +27,4 @@
   - [Test whether retraining makes a 4,000 entry vocabulary usable](experiments/2026-12-12-test-whether-retraining-makes-a-4000-entry-vocabulary-usable.md)
   - [Find compact embedding dimensions that retain useful search quality](experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md)
   - [Measure and publish the first ESP-focused Potion derivative](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md)
+  - [Add five language variants to each optimized English embedding model](experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md)

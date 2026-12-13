@@ -34,3 +34,8 @@ Reports are listed oldest first.
   2026-12-12. µSEM-500K-en and µSEM-1M-en are published as `v1`. The 500K
   misses the relative routing floor on test and answers the `off-topic` board
   case, the 1M misses no limit, and both fit the board limits.
+- [Add five language variants to each optimized English embedding model](2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md),
+  2026-12-13. Italian, French, German, Simplified Chinese and Spanish editions
+  at both sizes pass every board limit. Only the Spanish editions meet every
+  quality limit, and the other eight miss the English Hit@3 limit or a limit
+  against Potion multilingual.

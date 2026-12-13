@@ -1,8 +1,8 @@
 # Working on µSEM
 
 Read the [family specification](docs/src/specification.md), published at
-<https://usem.veeso.dev/specification.html>, the assigned esp-agent research
-issue and the latest decision in the
+<https://usem.veeso.dev/specification.html>, the assigned research issue
+and the latest decision in the
 [family tracker](https://github.com/veeso/esp-agent/issues/111)
 before choosing a model, dataset or experiment. The family targets 500K
 and 1M embedding weights. The specification distinguishes proposed
@@ -11,7 +11,9 @@ budgets from measurements. Record the evidence before claiming a target passed.
 ## Where work belongs
 
 - **This GitHub repository** owns the family specification, shared development
-  tools, installed skills and submodule pins. Each model directory is a Git
+  tools, installed skills, submodule pins and µSEM issues. Open new model,
+  dataset and experiment issues here, including all `v2` work, which
+  [#16](https://github.com/veeso/usem/issues/16) tracks. Each model directory is a Git
   submodule pointing to its own Hugging Face model repository. Never commit
   model files directly to this repository, including through Git LFS.
 - **The Hugging Face submodule** owns that model's tokenizer, aligned weights,
@@ -20,8 +22,9 @@ budgets from measurements. Record the evidence before claiming a target passed.
   several models in this workspace.
 - **The sibling `../esp-agent` checkout** owns embedded inference, the
   benchmark harness, the supported model catalog and the mdBook. Read its
-  own `AGENTS.md` before editing it. The family issues live in
-  `veeso/esp-agent`; qualify issue references when writing them on GitHub here.
+  own `AGENTS.md` before editing it. The first version's family tracker and
+  its earlier research issues stay in `veeso/esp-agent`; qualify references to
+  them when writing on GitHub here.
 
 ## What esp-agent records
 
@@ -30,8 +33,8 @@ model catalog and benchmarks carry facts about released `models/` editions.
 Never add experiment specifications, datasets, splits, candidates, results or
 research status there. Those stay in this repository and in the Hugging Face
 repositories. The local, unpushed `bench` branch may still run candidates.
-Research issues in `veeso/esp-agent` receive handoff comments that link back
-to the evidence.
+Research issues receive handoff comments that link back to the evidence, in
+whichever repository they live.
 
 ## Model folders
 

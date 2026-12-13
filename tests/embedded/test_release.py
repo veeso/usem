@@ -1,20 +1,23 @@
 import json
+from argparse import Namespace
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from conftest import TINY_VOCAB
-from usem_embedded import release
+from usem_embedded import cli, release
 from usem_embedded.embed import ModelError, load_model, sha256_file
 from usem_embedded.export import export_model
 from usem_embedded.image import V1Header, write_image
 from usem_embedded.quantize import decode, encode
 from usem_embedded.release import (
     MODEL_FILES,
+    LabSource,
     Release,
     build_release,
     check_release,
+    edition_evidence,
     evidence,
     official_name,
 )
@@ -179,3 +182,117 @@ def test_check_release_names_a_missing_or_wrong_manifest(lab, tmp_path, damage):
         (out / "manifest.json").write_text(json.dumps(manifest))
     with pytest.raises(ModelError, match="manifest.json"):
         check_release(out)
+
+
+@pytest.mark.parametrize("size", ["500k", "1m"])
+def test_release_build_packages_the_requested_edition(
+    lab, tmp_path, monkeypatch, run_cli, size
+):
+    source = LabSource(
+        repo="veeso/usem-lab-language-editions",
+        revision="1" * 40,
+        sha256=release.SHAPES_LAB_SHA256,
+        dataset=("veeso/usem-corpus-it", "2" * 40),
+        parents={"pieces": {"repo": "google-bert/x", "revision": "4" * 40}},
+    )
+    edition = Release(FOLDER, "", 0.03, 1_000_000, source)
+    repository = f"usem-{size}-it"
+    monkeypatch.setitem(release.RELEASES, repository, edition)
+    (lab / "scores").mkdir()
+    expected = {}
+    for split, small, large in (("validation", 0.21, 0.31), ("test", 0.22, 0.32)):
+        sizes = {
+            "500k": {
+                "candidate": {"routing_accuracy": small},
+                "misses": ["english:hit_at_3"],
+            },
+            "1m": {
+                "candidate": {"routing_accuracy": large},
+                "misses": ["reference:wrong_actions"],
+            },
+        }
+        path = lab / "scores" / f"it-{split}.json"
+        path.write_text(json.dumps({"language": "it", "split": split, "sizes": sizes}))
+        monkeypatch.setitem(cli.EDITION_SCORE_SHA256, path.name, sha256_file(path))
+        expected[split] = {"split": split, **sizes[size]}
+
+    out = tmp_path / "out"
+    run_cli("release-build", repository=repository, lab=lab, out=out)
+
+    assert json.loads((out / "evaluation.json").read_text()) == expected
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["repository"] == repository
+    assert manifest["name"] == f"µSEM-{size.upper()}-it"
+    sources = manifest["sources"]
+    assert sources["model"]["repo"] == "veeso/usem-lab-language-editions"
+    assert sources["split"] == {"repo": "veeso/usem-corpus-it", "revision": "2" * 40}
+    assert sources["pieces"]["repo"] == "google-bert/x"
+    assert "potion" not in sources
+
+
+def test_edition_evidence_keeps_the_misses_and_drops_outcomes():
+    entry = {
+        "candidate": scores(0.2, 1, {"q": True}),
+        "reference_d64": scores(0.1, 2, {"q": True}),
+        "reference_d256": scores(0.3, 9, {"q": True}),
+        "english": scores(0.2, 1, {"q": True}),
+        "against_english": {"hit_at_3": 0.0},
+        "misses": ["english:hit_at_3"],
+    }
+    recorded = {"split": "test", "language": "it", "sizes": {"500k": entry}}
+
+    result = edition_evidence("usem-500k-it", recorded)
+
+    assert result["misses"] == ["english:hit_at_3"]
+    assert result["split"] == "test"
+    assert "outcomes" not in result["candidate"]
+    with pytest.raises(ValueError, match="usem-500k-fr"):
+        edition_evidence("usem-500k-fr", recorded)
+
+
+@pytest.mark.parametrize(
+    ("repository", "has_scores"), [("usem-500k-it", True), ("usem-500k-en", False)]
+)
+def test_wrong_potion_flag_leaves_previous_release_intact(
+    lab, tmp_path, monkeypatch, repository, has_scores
+):
+    monkeypatch.setitem(release.RELEASES, repository, release.RELEASES["usem-500k-en"])
+    out = tmp_path / "existing"
+    out.mkdir()
+    (out / "evaluation.json").write_text("{}")
+    args = Namespace(
+        repository=repository,
+        lab=lab,
+        out=out,
+        potion_scores=lab if has_scores else None,
+    )
+    with pytest.raises(SystemExit, match="potion-scores"):
+        cli.run_release_build(args)
+    assert list(out.iterdir()) == [out / "evaluation.json"]
+    assert (out / "evaluation.json").read_text() == "{}"
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [("swap", "checksum"), ("edit", "checksum"), ("label", "test scores")],
+)
+def test_bad_edition_scores_prevent_writes(lab, tmp_path, monkeypatch, change, error):
+    scores_dir = lab / "scores"
+    scores_dir.mkdir()
+    for split in ("validation", "test"):
+        path = scores_dir / f"it-{split}.json"
+        data = {"language": "it", "sizes": {"500k": {"misses": []}}, "split": split}
+        path.write_text(json.dumps(data))
+        monkeypatch.setitem(cli.EDITION_SCORE_SHA256, path.name, sha256_file(path))
+    test = scores_dir / "it-test.json"
+    if change == "edit":
+        test.write_text(test.read_text().replace("[]", '["edited"]'))
+    else:
+        test.write_bytes((scores_dir / "it-validation.json").read_bytes())
+        if change == "label":
+            monkeypatch.setitem(cli.EDITION_SCORE_SHA256, test.name, sha256_file(test))
+    out = tmp_path / "out"
+    args = Namespace(repository="usem-500k-it", lab=lab, out=out, potion_scores=None)
+    with pytest.raises(ModelError, match=error):
+        cli.run_release_build(args)
+    assert not out.exists()

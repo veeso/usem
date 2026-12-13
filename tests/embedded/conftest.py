@@ -175,3 +175,18 @@ def plan_of(tokens):
         ranks=tuple(range(len(tokens))),
         stats={},
     )
+
+
+@pytest.fixture
+def run_cli(monkeypatch):
+    from usem_embedded.cli import main
+
+    def run(command, **options):
+        argv = ["usem-embedded", command]
+        for name, value in options.items():
+            argv.append("--" + name.replace("_", "-"))
+            argv.extend(map(str, value if isinstance(value, list) else [value]))
+        monkeypatch.setattr("sys.argv", argv)
+        main()
+
+    return run

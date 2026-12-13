@@ -22,3 +22,51 @@
 [submodule "models/usem-1m-en"]
 	path = models/usem-1m-en
 	url = https://huggingface.co/veeso/usem-1m-en
+[submodule "datasets/usem-corpus-it"]
+	path = datasets/usem-corpus-it
+	url = https://huggingface.co/datasets/veeso/usem-corpus-it
+[submodule "datasets/usem-corpus-fr"]
+	path = datasets/usem-corpus-fr
+	url = https://huggingface.co/datasets/veeso/usem-corpus-fr
+[submodule "datasets/usem-corpus-de"]
+	path = datasets/usem-corpus-de
+	url = https://huggingface.co/datasets/veeso/usem-corpus-de
+[submodule "datasets/usem-corpus-zh"]
+	path = datasets/usem-corpus-zh
+	url = https://huggingface.co/datasets/veeso/usem-corpus-zh
+[submodule "datasets/usem-corpus-es"]
+	path = datasets/usem-corpus-es
+	url = https://huggingface.co/datasets/veeso/usem-corpus-es
+[submodule "experiments/usem-lab-language-editions"]
+	path = experiments/usem-lab-language-editions
+	url = https://huggingface.co/veeso/usem-lab-language-editions
+[submodule "models/usem-1m-de"]
+	path = models/usem-1m-de
+	url = https://huggingface.co/veeso/usem-1m-de
+[submodule "models/usem-1m-es"]
+	path = models/usem-1m-es
+	url = https://huggingface.co/veeso/usem-1m-es
+[submodule "models/usem-1m-fr"]
+	path = models/usem-1m-fr
+	url = https://huggingface.co/veeso/usem-1m-fr
+[submodule "models/usem-1m-it"]
+	path = models/usem-1m-it
+	url = https://huggingface.co/veeso/usem-1m-it
+[submodule "models/usem-1m-zh"]
+	path = models/usem-1m-zh
+	url = https://huggingface.co/veeso/usem-1m-zh
+[submodule "models/usem-500k-de"]
+	path = models/usem-500k-de
+	url = https://huggingface.co/veeso/usem-500k-de
+[submodule "models/usem-500k-es"]
+	path = models/usem-500k-es
+	url = https://huggingface.co/veeso/usem-500k-es
+[submodule "models/usem-500k-fr"]
+	path = models/usem-500k-fr
+	url = https://huggingface.co/veeso/usem-500k-fr
+[submodule "models/usem-500k-it"]
+	path = models/usem-500k-it
+	url = https://huggingface.co/veeso/usem-500k-it
+[submodule "models/usem-500k-zh"]
+	path = models/usem-500k-zh
+	url = https://huggingface.co/veeso/usem-500k-zh

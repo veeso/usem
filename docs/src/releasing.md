@@ -83,8 +83,12 @@ This is the procedure that published [µSEM-500K-en and µSEM-1M-en](models.md).
    packed ceiling from the [specification](specification.md). Pin the Lab
    repository, revision and the six file checksums in
    `tools/usem_embedded/pins.py`.
-4. **Build.** Run `just usem_embedded release-build --repository <name> --lab
-   <lab> --potion-scores <dir> --out <folder>`. It checks the pinned checksums
+4. **Build.** For English, run `just usem_embedded release-build --repository <name> --lab
+   <lab> --potion-scores <dir> --out <folder>`. For a language edition, pin the
+   validation and test score checksums in `pins.py` and run
+   `just usem_embedded release-build --repository <name> --lab <lab> --out <folder>`.
+   The edition Lab includes both references in its score files.
+   The command checks the pinned checksums
    and the packed image, and refuses an image above the ceiling. It writes
    `manifest.json`, `SHA256SUMS` and `evaluation.json`.
 5. **Upload privately.** Create the Hugging Face repository with `--private`,
@@ -153,4 +157,46 @@ order:
 
 A language other than English needs its own release dataset, its own reference model and
 the loss limits of the [specification](specification.md). Do not reuse the
-English scores, the English prototypes or the English `reference.json`.
+English scores, the English prototypes or the English `reference.json`. `zh`
+is Simplified Chinese here, in every card and in [the names](naming.md).
+
+The five editions of [#110](https://github.com/veeso/esp-agent/issues/110)
+followed these steps. Each command is described in
+[How we build and test µSEM models](experiment-tooling.md).
+
+1. **Translate.** `language-work` lists what to translate from the English
+   dataset: the passages, the questions and the baseline texts, and the
+   authored commands. MASSIVE commands are not translated, because MASSIVE
+   already has them in each language. `language-translate` runs a machine
+   translator and can be stopped and started again. Text that a machine
+   translates badly, such as authored commands, goes to a language model.
+2. **Check.** `language-check` flags empty, untranslated and
+   identifier-losing translations, those that stopped at the token limit, and
+   a list of 36 Traditional characters in `zh`. It does not see a passage that
+   lost a sentence and still ends normally, nor a Traditional character outside
+   that list, so read a sample of the translations as well.
+   Translate every flagged held-out item again, and read the ones that are
+   correct as they are.
+3. **Build.** `language-build` writes a dataset with the same record ids,
+   splits and surviving links. It removes training commands that match held-out
+   commands and training passages that match held-out passages after normalization.
+   Text can still overlap across categories.
+4. **Review.** `language-review` includes the test commands, queries,
+   passages, general retrieval questions and paragraphs, and the baseline
+   texts. The original packets for the five languages omitted the general
+   questions and paragraphs despite the broader scope in the manifests.
+   Verify the packet against each test table. Plant wrong translations first
+   and require that the reviewer catches nearly all of them. Record the
+   actual scope and whether a person or an AI reviewed the data in the
+   manifest, card and README.
+5. **Align.** Pin the corpus manifest and baseline checksums in `pins.py`.
+   `edition-train` cuts a WordPiece vocabulary from a multilingual
+   model, starts the rows from a multilingual Potion, and fits them to the
+   vectors that the English release gives the parallel English text.
+   It scores each run on validation and exports one winner per size.
+6. **Judge.** Run `edition-score` on the two exported models for validation,
+   then once for `test` after the choice and the review.
+7. **Release.** Follow "Release a dataset" and "Release a model" above, with the
+   edition's own dataset. Pack with the pinned `esp-agent-pack`, and register
+   the editions in the local esp-agent branch so that one session measures
+   them all.

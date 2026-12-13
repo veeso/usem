@@ -1,3 +1,4 @@
+import json
 import random
 import string
 
@@ -121,6 +122,19 @@ def test_tokenizer_loads_in_tokenizers_and_matches_plan(potion, tmp_path):
     assert tokenizer.encode("motor").ids == [2, vocab["motor"], 3]
     assert plan.stats["squad"]["after"]["unk_rate"] == 0.0
     assert plan.stats["dropped_words"] == ["filler9"]
+
+
+def test_tokenizer_names_its_model_type_when_the_source_does_not(potion, tmp_path):
+    plan = build_vocab(potion, texts(), SIZE)
+    source = json.loads(potion.tokenizer.to_str())
+    source["model"].pop("type", None)
+    potion_json = tmp_path / "source.json"
+    potion_json.write_text(json.dumps(source), encoding="utf-8")
+
+    write_tokenizer(plan, potion_json, tmp_path / "tokenizer.json")
+
+    written = json.loads((tmp_path / "tokenizer.json").read_text(encoding="utf-8"))
+    assert written["model"]["type"] == "WordPiece"
 
 
 def test_unused_slots_go_to_rows_near_the_embedded_text(potion):
