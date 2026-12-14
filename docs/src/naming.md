@@ -19,6 +19,11 @@ The size is the rounded number of learned weights, never a number of bytes.
 
 `µSEM-500K` without a language names the size across all languages.
 
+For `multilingual`, the size names the editions whose vocabularies were
+combined, not the weights. µSEM-500K-multilingual holds 1,709,696 weights and
+µSEM-1M-multilingual holds 2,781,184. Every card and table states the real
+count.
+
 ## Language
 
 The language is the ISO 639-1 code. It is always written, English included.
@@ -31,10 +36,9 @@ The names that exist or are planned are:
   `µSEM-500K-zh` and `µSEM-500K-es`.
 - `µSEM-1M-en`, `µSEM-1M-it`, `µSEM-1M-fr`, `µSEM-1M-de`, `µSEM-1M-zh` and
   `µSEM-1M-es`.
-- `µSEM-1M-multilingual`.
+- `µSEM-500K-multilingual` and `µSEM-1M-multilingual`.
 
-Only the models on the [release page](models.md) exist. `µSEM-1M-multilingual`
-is a name reserved for later work.
+Only the models on the [release page](models.md) exist.
 
 ## What is not in a model name
 

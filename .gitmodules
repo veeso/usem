@@ -70,3 +70,15 @@
 [submodule "models/usem-500k-zh"]
 	path = models/usem-500k-zh
 	url = https://huggingface.co/veeso/usem-500k-zh
+[submodule "experiments/usem-lab-multilingual"]
+	path = experiments/usem-lab-multilingual
+	url = https://huggingface.co/veeso/usem-lab-multilingual
+[submodule "datasets/usem-corpus-multilingual"]
+	path = datasets/usem-corpus-multilingual
+	url = https://huggingface.co/datasets/veeso/usem-corpus-multilingual
+[submodule "models/usem-500k-multilingual"]
+	path = models/usem-500k-multilingual
+	url = https://huggingface.co/veeso/usem-500k-multilingual
+[submodule "models/usem-1m-multilingual"]
+	path = models/usem-1m-multilingual
+	url = https://huggingface.co/veeso/usem-1m-multilingual

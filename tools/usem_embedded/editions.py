@@ -56,6 +56,7 @@ __all__ = [
     "EDITION_SIZES",
     "ENGLISH_LOSS",
     "MAX_LOSS",
+    "check_datasets",
     "folder_name",
     "misses",
     "on_cases_of",
@@ -147,7 +148,7 @@ def _check_sums(folder: Path) -> None:
             raise ModelError(f"checksum mismatch for {folder / name.strip()}")
 
 
-def _check_datasets(english: Path, dataset: Path, language: str) -> None:
+def check_datasets(english: Path, dataset: Path, language: str) -> None:
     if language not in EDITION_BASELINE_SHA256:
         raise ModelError(f"unknown edition language {language!r}")
     for folder, code in ((dataset, language), (english, "en")):
@@ -211,7 +212,7 @@ def train_language(
     judged with `misses`, and `best_run` chooses. Every run is logged in
     `out/runs.jsonl`.
     """
-    _check_datasets(english, dataset, language)
+    check_datasets(english, dataset, language)
     pieces_dir = models / FOLDERS["pieces"]
     if sha256_file(pieces_dir / "tokenizer.json") != PIECES_TOKENIZER_SHA256:
         raise ModelError(f"checksum mismatch for {pieces_dir / 'tokenizer.json'}")
@@ -339,7 +340,7 @@ def score_language(
     language: str, english: Path, dataset: Path, models: Path, lab: Path, split: str
 ) -> dict:
     """Score both editions of `language` on one split, with their references."""
-    _check_datasets(english, dataset, language)
+    check_datasets(english, dataset, language)
     cases = Cases(dataset, split)
     english_cases = Cases(english, split)
     reference64 = measure(_reference(models, DIM), cases)

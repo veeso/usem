@@ -83,7 +83,9 @@ code.
 | Documents, titles and tables                              | `µSEM-<SIZE>-<language>` | `µSEM-500K-en` |
 | Hugging Face, `models/` folders, catalog entries and code | `usem-<size>-<language>` | `usem-500k-en` |
 
-- **Size:** `500k` or `1m`, the rounded number of weights and never bytes.
+- **Size:** `500k` or `1m`, the rounded number of weights and never bytes. For
+  `multilingual` it names the editions whose vocabularies were combined, and
+  the card states the real weights.
 - **Language:** `en`, `it`, `fr`, `de`, `zh`, `es` or `multilingual`. Write
   English out as `en`.
 - **Version:** a Hugging Face tag, `v1`, `v2`. Publish a new tag when the

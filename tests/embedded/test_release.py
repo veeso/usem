@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from conftest import TINY_VOCAB
-from usem_embedded import cli, release
+from usem_embedded import cli, pins, release
 from usem_embedded.embed import ModelError, load_model, sha256_file
 from usem_embedded.export import export_model
 from usem_embedded.image import V1Header, write_image
@@ -248,6 +248,82 @@ def test_edition_evidence_keeps_the_misses_and_drops_outcomes():
     assert "outcomes" not in result["candidate"]
     with pytest.raises(ValueError, match="usem-500k-fr"):
         edition_evidence("usem-500k-fr", recorded)
+
+
+@pytest.mark.parametrize("size", ["500k", "1m"])
+def test_release_build_packages_multilingual_evidence(
+    lab, tmp_path, monkeypatch, run_cli, size
+):
+    folder_name = f"multilingual-{size}-d64-int8-row"
+    folder = (lab / FOLDER).rename(lab / folder_name)
+    sums = {name: sha256_file(folder / name) for name in MODEL_FILES}
+    monkeypatch.setitem(release.MULTILINGUAL_LAB_SHA256, folder_name, sums)
+    (lab / "scores").mkdir()
+
+    expected = {}
+    for split, small, large in (("validation", 0.21, 0.31), ("test", 0.22, 0.32)):
+        sizes = {}
+        for variant, rate in (("500k", small), ("1m", large)):
+            candidate = scores(rate, 1, {"q": True})
+            evidence = {
+                "cross_language": {
+                    "it>en": {
+                        "query_language": "it",
+                        "passage_language": "en",
+                        "candidate": rate,
+                        "cases": 1,
+                    },
+                    "en>it": {
+                        "query_language": "en",
+                        "passage_language": "it",
+                        "candidate": 0.5,
+                        "cases": 2,
+                    },
+                },
+                "misses": ["it:dedicated:hit_at_3"],
+            }
+            sizes[variant] = {
+                **evidence,
+                "languages": {"it": {"candidate": candidate}},
+            }
+            if variant == size:
+                metrics = {k: v for k, v in candidate.items() if k != "outcomes"}
+                expected[split] = {
+                    **evidence,
+                    "split": split,
+                    "languages": {"it": {"candidate": metrics}},
+                }
+        path = lab / "scores" / f"multilingual-{split}.json"
+        path.write_text(
+            json.dumps({"language": "multilingual", "split": split, "sizes": sizes})
+        )
+        monkeypatch.setitem(cli.EDITION_SCORE_SHA256, path.name, sha256_file(path))
+
+    repository = f"usem-{size}-multilingual"
+    out = tmp_path / "out"
+    run_cli("release-build", repository=repository, lab=lab, out=out)
+
+    assert check_release(out) <= 1e-5
+    assert json.loads((out / "evaluation.json").read_text()) == expected
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["repository"] == repository
+    assert manifest["name"] == f"µSEM-{size.upper()}-multilingual"
+    sources = manifest["sources"]
+    assert sources["model"] == {
+        "repo": "veeso/usem-lab-multilingual",
+        "revision": pins.MULTILINGUAL_LAB_REVISION,
+        "folder": folder_name,
+    }
+    assert sources["split"] == {
+        "repo": "veeso/usem-corpus-multilingual",
+        "revision": pins.MULTILINGUAL_DATASET[1],
+    }
+    for repo, revision in (
+        *pins.ENGLISH_RELEASES.values(),
+        *pins.EDITION_MODELS.values(),
+    ):
+        _, name = repo.split("/")
+        assert sources[name] == {"repo": repo, "revision": revision}
 
 
 @pytest.mark.parametrize(

@@ -180,6 +180,8 @@ EDITION_SCORE_SHA256 = {
     "fr-validation.json": "bf11b6148ed685a9e57f0a9061c0434645d8d71e74e6c5074f765957507cf520",
     "it-test.json": "a9e37ddf70ea045031c18898d778b3fb57ac8c07dee6cb6753785d06473c4b53",
     "it-validation.json": "94e3e8618f7e98f9faa4378987a8e40912334bd7e19fc3fd0f0c68c243ef25e0",
+    "multilingual-test.json": "5166b2d5ae0c8e5a19d5414e4db83c585f1b6fdb196afd455a9eb536d9495537",
+    "multilingual-validation.json": "78291297bf9de76bcb30550751e4d219d7b8c8c523b6a26ef49f75ff85aadc27",
     "zh-test.json": "2bac76f729cf853b7f62cd7e4e4d6cd067fe62e0a0e02fd57dc3a5e03e06481f",
     "zh-validation.json": "e1301f08917c4bcfa53aa4bd9529aabcbdaf429a588b2f1af62d01787c5cca8f",
 }
@@ -198,6 +200,21 @@ EDITION_MACHINE_SHA256 = {
     "fr": "6eb8759caea8531e5bb3555ec49dbe5793e07f7ecceb0802da0539a16aa9ca6d",
     "it": "1a89e33c7036fc3c7bb4773eb88c4815992a70c2a82bfb4496b93a84ec7ef651",
     "zh": "91b16ba85bc6b62d674e60506eccc76639c41283c4d59d5fffde4d76a51348f3",
+}
+# The manifest of `usem-corpus-multilingual`, which pins every file it lists.
+CORPUS_MULTILINGUAL_MANIFEST_SHA256 = (
+    "e6bc17c3e754466ac69f1f67c81b1c9c6676c85c2d7a1682d95838c5b769fc75"
+)
+# The English source manifest does not include these published license files.
+CORPUS_EN_LICENSE_SHA256 = {
+    "Apache-2.0-authored.txt": "d22b873bad954020ea38aec3975d927a2f442ec9d824a279d74c202b15b7e7bc",
+    "Apache-2.0-esp-idf.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "Apache-2.0-zephyr.txt": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "CC-BY-4.0-massive.txt": "c2e6ea015269147de02117ebdd91f30ef09831251f5345fa8365273b1db1d435",
+    "CC-BY-4.0-ros2-documentation.txt": "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94",
+    "CC-BY-SA-4.0-squad.txt": "71bc1e69f0dc969d38f41691ee773fd06ef21c521c16bc568c847d32a70f1035",
+    "EPL-2.0-openhab-docs.txt": "fe33d31053be0fbea60137ee7234291049d68c72f4f6880d13c03243c684e0a6",
+    "public-domain-doe-handbooks.txt": "cd6ce3d1b625641d1c1adfadb719e6b7808bbeb9a5771f5627b14d97cd156ca0",
 }
 EDITION_BASELINE_SHA256 = {
     "de": "6d94806c2d33427d6f510173b3ca2bc90f7b25ab9d8abb4355aee11cb7c7cafb",
@@ -435,6 +452,56 @@ EDITION_LAB_SHA256 = {
         ),
         "tokenizer.json": (
             "46005e0b705c3ed90be77bd23d2fdd777dbac90a67a8271ef097aa4f3f062ef4"
+        ),
+    },
+}
+
+# The Lab of the two multilingual models, and the dataset that they were scored on.
+MULTILINGUAL_LAB_REPO = "veeso/usem-lab-multilingual"
+MULTILINGUAL_LAB_REVISION = "a61fbe02dd1d051f69e1a56f12faa5b6aa2d38cf"
+MULTILINGUAL_DATASET = (
+    "veeso/usem-corpus-multilingual",
+    "3408a47b61c6184392eaae164b669b0ff69fe08f",
+)
+MULTILINGUAL_LAB_SHA256 = {
+    "multilingual-500k-d64-int8-row": {
+        "config.json": (
+            "daca3be0a92d3209b1b4015016466c2fda6a059ec55cca85b0ccdeb9db7b5421"
+        ),
+        "model.safetensors": (
+            "f7a05af5d8b635c8c0f2dd99b8bc2760cc48df8cbd1dfdaa085dda39297e5f1e"
+        ),
+        "packed.bin": (
+            "30c884b47089a61a70a5febe1fbc91c0980b62da75e7ef02edbaccf817bb3870"
+        ),
+        "recipe.json": (
+            "614b4baa1aca0236825e49c0a5056435e5350c3419c8c10fabc9aaefba7c7df3"
+        ),
+        "reference.json": (
+            "4ce360152945692f594c90223df7d25c810168dcef56e8b6c1c96a3dc954205c"
+        ),
+        "tokenizer.json": (
+            "cb5ce91cfa0488dc6a00477ec8f89ac52cf2d028db62521d76d0f5cab8d3bd14"
+        ),
+    },
+    "multilingual-1m-d64-int8-row": {
+        "config.json": (
+            "daca3be0a92d3209b1b4015016466c2fda6a059ec55cca85b0ccdeb9db7b5421"
+        ),
+        "model.safetensors": (
+            "eaa83fd552b791372b3788c5f5600a5050e5567c7578e464d81b529711632f88"
+        ),
+        "packed.bin": (
+            "d28509c9fe6a74e70a5d84e71f85d7388296511fb6c4d1fb776c222952c459fa"
+        ),
+        "recipe.json": (
+            "8d72aba73bb56fffb382b3d76343c82e273545723e8e52e104951775236b5701"
+        ),
+        "reference.json": (
+            "26169a26e5baf13897c19836acd01c34e16d5dd772214cc70d7f1db35295f855"
+        ),
+        "tokenizer.json": (
+            "a29f7736da1b2acf85768b209b2d8738361ffd6088d0115d75fb540faf22f058"
         ),
     },
 }
