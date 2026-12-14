@@ -28,3 +28,4 @@
   - [Find compact embedding dimensions that retain useful search quality](experiments/2026-12-12-find-compact-embedding-dimensions-that-retain-useful-search-quality.md)
   - [Measure and publish the first ESP-focused Potion derivative](experiments/2026-12-12-measure-and-publish-the-first-esp-focused-potion-derivative.md)
   - [Add five language variants to each optimized English embedding model](experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md)
+  - [Build one multilingual ESP embedding model for six languages](experiments/2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md)

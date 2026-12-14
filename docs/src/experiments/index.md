@@ -39,3 +39,9 @@ Reports are listed oldest first.
   at both sizes pass every board limit. Only the Spanish editions meet every
   quality limit, and the other eight miss the English Hit@3 limit or a limit
   against Potion multilingual.
+- [Build one multilingual ESP embedding model for six languages](2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md),
+  2026-12-14. One model per size serves English, Italian, French, German,
+  Simplified Chinese and Spanish and finds passages across them. The 500K
+  misses two limits of the frozen rule on test and the 1M misses three, the 1M
+  is not better than the 500K across languages, and both pass the board limits
+  except the Italian 1M warm search. Both sizes are published.

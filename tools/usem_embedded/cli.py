@@ -23,6 +23,7 @@ from usem_embedded.evaluate import (
 )
 from usem_embedded.export import export_model, write_json
 from usem_embedded.init import transfer_rows
+from usem_embedded.multilingual_cli import add_commands as add_multilingual_commands
 from usem_embedded.pins import (
     EDITION_SCORE_SHA256,
     POTION_MODEL_SHA256,
@@ -560,6 +561,7 @@ def parser() -> argparse.ArgumentParser:
     command.set_defaults(run=run_shapes_confirm)
 
     add_commands(commands)
+    add_multilingual_commands(commands)
 
     return root
 

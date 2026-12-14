@@ -9,29 +9,32 @@ and uses them in its examples.
 English is the default edition of each size. The five other languages come
 at the same two sizes, and each has its own release dataset.
 
-| Language           | 500K                          | 1M                        |
-| ------------------ | ----------------------------- | ------------------------- |
-| English (default)  | [µSEM-500K-en](#µsem-500k-en) | [µSEM-1M-en](#µsem-1m-en) |
-| Italian            | [µSEM-500K-it](#µsem-500k-it) | [µSEM-1M-it](#µsem-1m-it) |
-| French             | [µSEM-500K-fr](#µsem-500k-fr) | [µSEM-1M-fr](#µsem-1m-fr) |
-| German             | [µSEM-500K-de](#µsem-500k-de) | [µSEM-1M-de](#µsem-1m-de) |
-| Simplified Chinese | [µSEM-500K-zh](#µsem-500k-zh) | [µSEM-1M-zh](#µsem-1m-zh) |
-| Spanish            | [µSEM-500K-es](#µsem-500k-es) | [µSEM-1M-es](#µsem-1m-es) |
+| Language           | 500K                                              | 1M                                            |
+| ------------------ | ------------------------------------------------- | --------------------------------------------- |
+| English (default)  | [µSEM-500K-en](#µsem-500k-en)                     | [µSEM-1M-en](#µsem-1m-en)                     |
+| Italian            | [µSEM-500K-it](#µsem-500k-it)                     | [µSEM-1M-it](#µsem-1m-it)                     |
+| French             | [µSEM-500K-fr](#µsem-500k-fr)                     | [µSEM-1M-fr](#µsem-1m-fr)                     |
+| German             | [µSEM-500K-de](#µsem-500k-de)                     | [µSEM-1M-de](#µsem-1m-de)                     |
+| Simplified Chinese | [µSEM-500K-zh](#µsem-500k-zh)                     | [µSEM-1M-zh](#µsem-1m-zh)                     |
+| Spanish            | [µSEM-500K-es](#µsem-500k-es)                     | [µSEM-1M-es](#µsem-1m-es)                     |
+| All six languages  | [µSEM-500K-multilingual](#µsem-500k-multilingual) | [µSEM-1M-multilingual](#µsem-1m-multilingual) |
 
-| Model                         | Parameters | Packed bytes | Firmware image | Routing, test | Hit@3, test | General Hit@3, test |
-| ----------------------------- | ---------: | -----------: | -------------: | ------------: | ----------: | ------------------: |
-| [µSEM-500K-en](#µsem-500k-en) |    512,000 |      666,252 |        890,272 |        19.63% |      63.35% |              50.35% |
-| [µSEM-1M-en](#µsem-1m-en)     |  1,024,000 |    1,336,624 |      1,610,800 |        19.86% |      65.84% |              59.57% |
-| [µSEM-500K-it](#µsem-500k-it) |    512,000 |      662,340 |        889,888 |        18.78% |      61.54% |              39.01% |
-| [µSEM-1M-it](#µsem-1m-it)     |  1,024,000 |    1,327,148 |      1,551,312 |        17.37% |      59.73% |              39.01% |
-| [µSEM-500K-fr](#µsem-500k-fr) |    512,000 |      663,084 |        889,888 |        18.89% |      61.31% |              48.94% |
-| [µSEM-1M-fr](#µsem-1m-fr)     |  1,024,000 |    1,327,828 |      1,552,032 |        18.89% |      58.14% |              40.43% |
-| [µSEM-500K-de](#µsem-500k-de) |    512,000 |      663,888 |        889,888 |        16.74% |      54.75% |              42.55% |
-| [µSEM-1M-de](#µsem-1m-de)     |  1,024,000 |    1,327,656 |      1,551,760 |        16.06% |      57.69% |              32.62% |
-| [µSEM-500K-zh](#µsem-500k-zh) |    512,000 |      651,448 |        889,888 |        19.72% |      61.76% |              42.55% |
-| [µSEM-1M-zh](#µsem-1m-zh)     |  1,024,000 |    1,320,392 |      1,545,248 |        19.49% |      62.67% |              41.13% |
-| [µSEM-500K-es](#µsem-500k-es) |    512,000 |      663,340 |        889,888 |        19.03% |      60.86% |              45.39% |
-| [µSEM-1M-es](#µsem-1m-es)     |  1,024,000 |    1,328,512 |      1,552,720 |        19.72% |      61.09% |              43.26% |
+| Model                                             | Parameters | Packed bytes | Firmware image |                 Routing, test |  Hit@3, test | General Hit@3, test |
+| ------------------------------------------------- | ---------: | -----------: | -------------: | ----------------------------: | -----------: | ------------------: |
+| [µSEM-500K-en](#µsem-500k-en)                     |    512,000 |      666,252 |        890,272 |                        19.63% |       63.35% |              50.35% |
+| [µSEM-1M-en](#µsem-1m-en)                         |  1,024,000 |    1,336,624 |      1,610,800 |                        19.86% |       65.84% |              59.57% |
+| [µSEM-500K-it](#µsem-500k-it)                     |    512,000 |      662,340 |        889,888 |                        18.78% |       61.54% |              39.01% |
+| [µSEM-1M-it](#µsem-1m-it)                         |  1,024,000 |    1,327,148 |      1,551,312 |                        17.37% |       59.73% |              39.01% |
+| [µSEM-500K-fr](#µsem-500k-fr)                     |    512,000 |      663,084 |        889,888 |                        18.89% |       61.31% |              48.94% |
+| [µSEM-1M-fr](#µsem-1m-fr)                         |  1,024,000 |    1,327,828 |      1,552,032 |                        18.89% |       58.14% |              40.43% |
+| [µSEM-500K-de](#µsem-500k-de)                     |    512,000 |      663,888 |        889,888 |                        16.74% |       54.75% |              42.55% |
+| [µSEM-1M-de](#µsem-1m-de)                         |  1,024,000 |    1,327,656 |      1,551,760 |                        16.06% |       57.69% |              32.62% |
+| [µSEM-500K-zh](#µsem-500k-zh)                     |    512,000 |      651,448 |        889,888 |                        19.72% |       61.76% |              42.55% |
+| [µSEM-1M-zh](#µsem-1m-zh)                         |  1,024,000 |    1,320,392 |      1,545,248 |                        19.49% |       62.67% |              41.13% |
+| [µSEM-500K-es](#µsem-500k-es)                     |    512,000 |      663,340 |        889,888 |                        19.03% |       60.86% |              45.39% |
+| [µSEM-1M-es](#µsem-1m-es)                         |  1,024,000 |    1,328,512 |      1,552,720 |                        19.72% |       61.09% |              43.26% |
+| [µSEM-500K-multilingual](#µsem-500k-multilingual) |  1,709,696 |    2,225,776 |      2,462,752 | per language, see its section | per language |        per language |
+| [µSEM-1M-multilingual](#µsem-1m-multilingual)     |  2,781,184 |    3,627,004 |      3,904,544 | per language, see its section | per language |        per language |
 
 Pick µSEM-500K-en when the model must fit in about 700 KB of flash. Pick
 µSEM-1M-en when you can spare 1.3 MB: it scores higher on every measure here.
@@ -40,6 +43,14 @@ English. Every score is measured on the held-out cases of its own language, so
 a score of one language does not compare with a score of another. Firmware
 images are the ESP32-S3 baseline example, measured on one board. The
 [report](experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md) compares each edition with the English release of the same size.
+
+Pick a multilingual model when one device must serve several of the six
+languages or find a passage written in another language. The multilingual
+500K uses 3.34–3.42 times the packed bytes of a single dedicated 500K, and the
+multilingual 1M uses 2.71–2.75 times the packed bytes of a single dedicated 1M.
+They suit single-board computers better than microcontrollers. Their size
+names the editions they combine, and the tables hold 1,709,696 and 2,781,184
+weights.
 
 The editions are translations. The five language datasets translate
 µSEM-Corpus-en under the same record ids and splits, and each model was aligned
@@ -730,6 +741,136 @@ The [model README](https://huggingface.co/veeso/usem-1m-es) has the full tables,
 board configuration and the loader for a microcontroller. The edition came from
 the [report](experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md) of
 [#110](https://github.com/veeso/esp-agent/issues/110).
+
+## µSEM-500K-multilingual
+
+![µSEM logo](logotype-200.png)
+
+µSEM-500K-multilingual is one static embedding model for English, Italian,
+French, German, Simplified Chinese and Spanish. It finds passages across the six
+languages. It works without esp-agent, in Python or in any runtime that reads
+its files. It suits single-board computers better than microcontrollers, because
+the image needs about 2.2 MB of flash.
+
+| Fact                    | Value                                                                                                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hugging Face repository | [veeso/usem-500k-multilingual](https://huggingface.co/veeso/usem-500k-multilingual)                                                                                                                                                 |
+| Pinned revision         | [`c1398d9`](https://huggingface.co/veeso/usem-500k-multilingual/commit/c1398d9656747249856ba2fbd6d32a58770d3d14), tag `v1`                                                                                                          |
+| Vocabulary × width      | 26,714 × 64                                                                                                                                                                                                                         |
+| Parameters              | 1,709,696, and the size in the name is that of the six 500K editions it combines                                                                                                                                                    |
+| Precision               | INT8, one scale per row                                                                                                                                                                                                             |
+| Packed size             | 2,225,776 bytes                                                                                                                                                                                                                     |
+| Languages               | English, Italian, French, German, Simplified Chinese and Spanish                                                                                                                                                                    |
+| Dataset                 | [µSEM-Corpus-multilingual](https://huggingface.co/datasets/veeso/usem-corpus-multilingual) `v1`, commit [`3408a47`](https://huggingface.co/datasets/veeso/usem-corpus-multilingual/commit/3408a47b61c6184392eaae164b669b0ff69fe08f) |
+| License                 | MIT                                                                                                                                                                                                                                 |
+
+Held-out scores on test, in each language:
+
+| Language | Routing accuracy | Wrong actions | Hit@3 on manuals | General Hit@3 |
+| -------- | ---------------: | ------------: | ---------------: | ------------: |
+| en       |           21.00% |     13 of 745 |           61.09% |        43.26% |
+| it       |           18.78% |      8 of 741 |           60.86% |        34.75% |
+| fr       |           18.89% |     16 of 741 |           59.95% |        39.72% |
+| de       |           17.20% |     11 of 741 |           57.92% |        31.21% |
+| zh       |           19.26% |     20 of 742 |           59.95% |        39.01% |
+| es       |           19.72% |     18 of 740 |           59.05% |        44.68% |
+
+Across languages, the mean Hit@3 over the 30 directions of query language and
+passage language is 48.71% on test and 42.61% on validation.
+
+On the ESP32-S3, the firmware image is 2,462,752 bytes with 3,932 to 4,120 bytes
+of peak heap, and a warm search takes 498 to 720 µs, depending on the language.
+
+Known limits:
+
+- Routing is about one command in five.
+- Chinese is the weakest language to search across.
+- The text is machine translated, and an AI reviewer read the test splits.
+- Names and identifiers are hard: add the real names as examples.
+
+Download and check it, then load it in Python:
+
+```sh
+hf download veeso/usem-500k-multilingual --revision v1 --local-dir usem-500k-multilingual
+(cd usem-500k-multilingual && shasum -a 256 -c SHA256SUMS)
+```
+
+```python
+from model2vec import StaticModel
+
+model = StaticModel.from_pretrained("usem-500k-multilingual")
+```
+
+The [model README](https://huggingface.co/veeso/usem-500k-multilingual) has the
+full tables, the board configuration and the loader for a microcontroller. The
+model came from the
+[report](experiments/2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md)
+of [#18](https://github.com/veeso/usem/issues/18).
+
+## µSEM-1M-multilingual
+
+![µSEM logo](logotype-200.png)
+
+µSEM-1M-multilingual is one static embedding model for English, Italian, French,
+German, Simplified Chinese and Spanish. It finds passages across the six
+languages. It works without esp-agent, in Python or in any runtime that reads
+its files. It suits single-board computers better than microcontrollers, because
+the image needs about 3.6 MB of flash.
+
+| Fact                    | Value                                                                                                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hugging Face repository | [veeso/usem-1m-multilingual](https://huggingface.co/veeso/usem-1m-multilingual)                                                                                                                                                     |
+| Pinned revision         | [`5457ac9`](https://huggingface.co/veeso/usem-1m-multilingual/commit/5457ac96982a92460a3e425b4f89162059a7c454), tag `v1`                                                                                                            |
+| Vocabulary × width      | 43,456 × 64                                                                                                                                                                                                                         |
+| Parameters              | 2,781,184, and the size in the name is that of the six 1M editions it combines                                                                                                                                                      |
+| Precision               | INT8, one scale per row                                                                                                                                                                                                             |
+| Packed size             | 3,627,004 bytes                                                                                                                                                                                                                     |
+| Languages               | English, Italian, French, German, Simplified Chinese and Spanish                                                                                                                                                                    |
+| Dataset                 | [µSEM-Corpus-multilingual](https://huggingface.co/datasets/veeso/usem-corpus-multilingual) `v1`, commit [`3408a47`](https://huggingface.co/datasets/veeso/usem-corpus-multilingual/commit/3408a47b61c6184392eaae164b669b0ff69fe08f) |
+| License                 | MIT                                                                                                                                                                                                                                 |
+
+Held-out scores on test, in each language:
+
+| Language | Routing accuracy | Wrong actions | Hit@3 on manuals | General Hit@3 |
+| -------- | ---------------: | ------------: | ---------------: | ------------: |
+| en       |           18.95% |     13 of 745 |           60.63% |        48.23% |
+| it       |           16.90% |      7 of 741 |           62.44% |        34.75% |
+| fr       |           17.28% |     12 of 741 |           59.95% |        42.55% |
+| de       |           15.60% |     16 of 741 |           57.47% |        39.01% |
+| zh       |           17.63% |     20 of 742 |           60.63% |        38.30% |
+| es       |           16.71% |     18 of 740 |           61.76% |        36.88% |
+
+Across languages, the mean Hit@3 over the 30 directions of query language and
+passage language is 43.65% on test and 40.16% on validation.
+
+On the ESP32-S3, the firmware image is 3,904,544 bytes with 3,932 to 4,120 bytes
+of peak heap, and a warm search takes 510 to 773 µs, depending on the language.
+
+Known limits:
+
+- Routing is about one command in five.
+- Chinese is the weakest language to search across.
+- The text is machine translated, and an AI reviewer read the test splits.
+- Names and identifiers are hard: add the real names as examples.
+
+Download and check it, then load it in Python:
+
+```sh
+hf download veeso/usem-1m-multilingual --revision v1 --local-dir usem-1m-multilingual
+(cd usem-1m-multilingual && shasum -a 256 -c SHA256SUMS)
+```
+
+```python
+from model2vec import StaticModel
+
+model = StaticModel.from_pretrained("usem-1m-multilingual")
+```
+
+The [model README](https://huggingface.co/veeso/usem-1m-multilingual) has the
+full tables, the board configuration and the loader for a microcontroller. The
+model came from the
+[report](experiments/2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md)
+of [#18](https://github.com/veeso/usem/issues/18).
 
 ## What each release documents
 

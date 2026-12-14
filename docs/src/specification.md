@@ -57,7 +57,9 @@ the peak heap and warm search limits on the board. The relevant comparison is
 how often each remaining shape finds the right manual passage, how much flash
 the complete image takes, and how quickly it answers on the board.
 
-No member uses more than 16,000 entries. Potion has 29,528 entries and 64
+No dedicated member uses more than 16,000 entries. The shared multilingual
+models are not covered by this limit, because they combine six vocabularies.
+Potion has 29,528 entries and 64
 dimensions. A 16,000 entry vocabulary chosen from embedded text already
 routes commands within the limits and finds more manual answers than Potion
 ([#88 report][r88]). Only about 9,800 of its entries occur in the training
@@ -69,10 +71,9 @@ visible. Apply the same comparison to 1M, where the extra weights should buy
 better command or retrieval quality.
 
 For each member, aim for dedicated Italian, French, German, Chinese and
-Spanish editions alongside English. Also target **one shared six-language
-model** for firmware that searches across languages. Start the shared model
-at 1M to give its tokenizer room for six languages. This gives 18 dedicated
-editions and one shared image if all qualify. Release English first, test
+Spanish editions alongside English. Build **one shared six-language model
+per size** for firmware that searches across languages. This gives 12 dedicated
+editions and two shared images across 500K and 1M. Release English first, test
 the method with Italian, then qualify the other editions in the same milestone.
 [Shared model][i109] · [Dedicated language editions][i110]
 
@@ -110,7 +111,8 @@ whether the model works beyond those 24 examples.
   can share a mistake with the models that translated the text, and no native
   speaker has checked it.
   Every card and the report say which kind of review a language had.
-  For the shared 1M model, use the two-point allowance in each language.
+  For the shared models, use a three-point allowance at 500K and a two-point
+  allowance at 1M in each language.
   Compare cross-language Hit@3 with a pinned multilingual reference on all
   30 ordered language pairs. Apply the allowance to each direction and report
   those scores separately. Italian-to-English and English-to-Italian search
@@ -120,7 +122,7 @@ whether the model works beyond those 24 examples.
   1 MB (1,000,000 bytes)**, including tokenizer, weights, scales, headers
   and padding. µSEM-500K keeps this ceiling. The maintainer set the ceiling of µSEM-1M to **1.5 MB
   (1,500,000 bytes)** on 2026-12-12. Every dedicated language edition must
-  fit in **2 MB (2,000,000 bytes)**. Only the shared multilingual image may
+  fit in **2 MB (2,000,000 bytes)**. Only the shared multilingual images may
   exceed 2 MB. Require a smaller total firmware
   image than Potion and zero allocations on warmed search. As a
   proposed latency limit, allow 25% above Potion's warm mean on the same
@@ -219,9 +221,21 @@ follow.
 English and Italian candidates with a shared bilingual model at matched size.
 Report both retrieval directions, accents, morphology, code-switching and IDs.
 
-**R-09 [#109][i109]** — Use the pilot to qualify one shared six-language
-image. Publish per-language command and retrieval scores and directional
+**R-09 [#109][i109]** — Use the pilot to evaluate one shared six-language
+image per size. Publish per-language command and retrieval scores and directional
 cross-language results.
+Moved to [#18][i18] and done on 2026-12-14. One model per size combines the
+vocabularies, rows and data of the six editions: µSEM-500K-multilingual
+(26,714 entries, 1,709,696 weights, 2,225,776 bytes) and
+µSEM-1M-multilingual (43,456 entries, 2,781,184 weights, 3,627,004 bytes). The
+rule was frozen before training: each language is judged against Potion
+multilingual at 64 values and against its dedicated edition, and each of the 30
+directions against Potion with the loss limit of the size. On test, the 500K
+misses two limits and the 1M misses three, and the 1M is not better than the
+500K across languages. Both fit the board limits except the warm search of the
+Italian 1M. The maintainer published both sizes. The
+[report](experiments/2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md)
+has the tables.
 
 **R-09 [#110][i110]** — For each English size, qualify the five dedicated
 editions against the shared model on the same splits. Give each edition a
@@ -288,6 +302,7 @@ closing the parent.
 [i92]: https://github.com/veeso/esp-agent/issues/92
 [i101]: https://github.com/veeso/esp-agent/issues/101
 [i109]: https://github.com/veeso/esp-agent/issues/109
+[i18]: https://github.com/veeso/usem/issues/18
 [i110]: https://github.com/veeso/esp-agent/issues/110
 [i111]: https://github.com/veeso/esp-agent/issues/111
 [i117]: https://github.com/veeso/esp-agent/issues/117

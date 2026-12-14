@@ -109,7 +109,19 @@ def hit_at_k(
     """A query hits when one of its passages is among the `k` closest of the pool."""
     pool = embed(model, [passage["text"] for passage in passages])
     ids = [passage["id"] for passage in passages]
-    scores = embed(model, [query["text"] for query in queries]) @ pool.T
+    vectors = embed(model, [query["text"] for query in queries])
+    return hit_at_k_vectors(queries, vectors, ids, pool, k)
+
+
+def hit_at_k_vectors(
+    queries: Sequence[dict],
+    vectors: np.ndarray,
+    ids: Sequence[str],
+    pool: np.ndarray,
+    k: int = 3,
+) -> RetrievalScore:
+    """Score queries and passages whose embeddings are already available."""
+    scores = vectors @ pool.T
     # A stable sort keeps insertion order on ties, as the esp-agent index does.
     top = np.argsort(-scores, axis=1, kind="stable")[:, :k]
     outcomes = {

@@ -22,7 +22,12 @@ from usem_embedded.pins import (
     EDITION_LAB_REPO,
     EDITION_LAB_REVISION,
     EDITION_LAB_SHA256,
+    EDITION_MODELS,
     ENGLISH_RELEASES,
+    MULTILINGUAL_DATASET,
+    MULTILINGUAL_LAB_REPO,
+    MULTILINGUAL_LAB_REVISION,
+    MULTILINGUAL_LAB_SHA256,
     MULTILINGUAL_REPO,
     MULTILINGUAL_REVISION,
     PACKER_REPO,
@@ -153,6 +158,44 @@ RELEASES.update(
             _edition_source(language),
         )
         for language in EDITION_LANGUAGES
+        for size in SIZES
+    }
+)
+
+
+# The size names the editions that were combined. These ceilings only guard against a
+# wrong file: the image of the 1M holds 2,781,184 weights and their vocabularies.
+MULTILINGUAL_CEILINGS = {"500k": 2_500_000, "1m": 4_000_000}
+
+
+def _multilingual_source() -> LabSource:
+    """The Lab of the multilingual models, whose parents are the twelve editions."""
+    parents = {}
+    for size in SIZES:
+        for language in ("en", *EDITION_LANGUAGES):
+            name = f"usem-{size}-{language}"
+            repo, revision = (
+                ENGLISH_RELEASES[size] if language == "en" else EDITION_MODELS[name]
+            )
+            parents[name] = {"repo": repo, "revision": revision}
+    return LabSource(
+        repo=MULTILINGUAL_LAB_REPO,
+        revision=MULTILINGUAL_LAB_REVISION,
+        sha256=MULTILINGUAL_LAB_SHA256,
+        dataset=MULTILINGUAL_DATASET,
+        parents=parents,
+    )
+
+
+RELEASES.update(
+    {
+        f"usem-{size}-multilingual": Release(
+            f"multilingual-{size}-d64-int8-row",
+            "",
+            EDITION_LOSSES[size],
+            MULTILINGUAL_CEILINGS[size],
+            _multilingual_source(),
+        )
         for size in SIZES
     }
 )
@@ -291,9 +334,14 @@ def check_release(folder: Path) -> float:
 
 
 def _bare(scores: Mapping) -> dict:
-    """Scores without their per-case outcomes and without a judgment of the Lab."""
+    """Scores without their per-case outcomes and without a judgment of the Lab.
+
+    Nested mappings, such as the scores of each language, are cleaned too.
+    """
     return {
-        k: v for k, v in scores.items() if k not in ("outcomes", "against_reference")
+        k: _bare(v) if isinstance(v, Mapping) else v
+        for k, v in scores.items()
+        if k not in ("outcomes", "against_reference")
     }
 
 

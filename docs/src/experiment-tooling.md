@@ -153,6 +153,24 @@ original. It scores the grid on validation and exports one winner per size.
 release on the same record ids, and with Potion multilingual cut to 64 values.
 [Read the language editions experiment][languages].
 
+## How do we build one model for all six languages?
+
+`multilingual-data` joins the six language datasets into one. It checks that
+translations with the same record ID share a split. Within each passage, query
+or command table, it checks for normalized text shared between training and a
+held-out split in different languages. A match blocks the build for passages
+and queries, or drops the training record for commands. These checks cover
+the combined records. The initial weights can carry earlier training exposure,
+and text can recur across tables. `multilingual-train` takes the union of the
+six edition vocabularies at each size, starts each row from the mean of the
+edition rows weighted by how often the training text uses it, and aligns the
+rows with the vectors of µSEM-1M-en. It scores a grid on validation and exports
+the winner.
+`multilingual-score` compares that model, per language, with its dedicated
+edition and with Potion multilingual cut to 64 values, and scores all 30
+directions of query language and passage language. [Read the multilingual
+experiment][multilingual].
+
 ## Where does esp-agent come in?
 
 For the vocabulary experiment, esp-agent's Rust packer produces the
@@ -173,6 +191,7 @@ takes. The board measurements tell me what it costs to use it.
 [compact]: experiments/2026-12-11-compare-narrower-and-lower-precision-variants-of-the-embedded-reference-model.md
 [vocabulary]: experiments/2026-12-11-shrink-the-embedded-vocabulary-without-losing-token-to-row-alignment.md
 [languages]: experiments/2026-12-13-add-five-language-variants-to-each-optimized-english-embedding-model.md
+[multilingual]: experiments/2026-12-14-build-one-multilingual-esp-embedding-model-for-six-languages.md
 [board]: experiments/2026-12-11-measure-low-precision-embedding-inference-on-the-esp32-s3.md
 [python-source]: https://github.com/veeso/usem/tree/main/tools/usem_embedded
 [esp-agent]: https://github.com/veeso/esp-agent
